@@ -1,41 +1,26 @@
 {
-  "idle": "assets/waifu/idle.gif",
-  "actions": [
-    {
-      "name": "blink",
-      "img": "assets/waifu/blink.gif",
-      "duration": 1200,
-      "lines": ["诶？被你看到啦… ", "眨眨眼～ "]
-    },
-    {
-      "name": "happy",
-      "img": "assets/waifu/happy.gif",
-      "duration": 2200,
-      "lines": ["你干嘛～哎呦~ ", "哈哈！好开心！", "呀，今天运气真好~ "]
-    },
-    {
-      "name": "wave",
-      "img": "assets/waifu/wave.gif",
-      "duration": 2200,
-      "lines": ["嗨～欢迎来玩！", "你来啦！今天过得怎么样？", "哈喽哈喽～ "]
-    },
-    {
-      "name": "shy",
-      "img": "assets/waifu/shy.gif",
-      "duration": 2800,
-      "lines": ["别、别一直盯着看啦… ", "呜…有点不好意思… ", "只可以看一下哦~ "]
-    }
-  ],
-  "pokeActions": ["happy", "wave"],
   "idleLines": [
     "欢迎光临～ ",
     "今天也要元气满满哦！",
     "要一起听首歌吗？",
-    "嘤嘤嘤~ ",
-    "Stay curious, stay cozy. ",
-    "喵呜~ "
+    "嘤嘤嘤～ ",
+    "Stay curious, stay cozy. "
+  ],
+  "pokeLines": [
+    "你干嘛～哎呦~ ",
+    "哈哈！好开心！",
+    "呀，今天运气真好~ ",
+    "嗨～欢迎来玩！ ",
+    "你来啦！今天过得怎么样？",
+    "哈喽哈喽～",
+    "诶？被你看到啦… ",
+    "眨眨眼～ "
+  ],
+  "shyLines": [
+    "别、别一直盯着看啦… ",
+    "呜…有点不好意思… ",
+    "只可以看一下哦~ "
   ],
   "comboShy": 3,
-  "autoBlink": { "min": 4200, "max": 9500 },
   "bubbleMs": 3200
 }
