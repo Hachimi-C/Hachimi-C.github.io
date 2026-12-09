@@ -54,119 +54,152 @@ function initClickFX() {
   }, { passive: true });
 }
 
-/* ---------- 3. 右下角自定义 ---------- */
-// 动作、贴图、台词、行为全部写在 assets/waifu/waifu.json
-const WAIFU_DEFAULT = {
-  idle: 'assets/waifu/idle.gif',
-  actions: [
-    { name: 'blink', img: 'assets/waifu/blink.gif', duration: 1200,
-      lines: ['诶？被你看到啦… ', '眨眨眼～ '] },
-    { name: 'happy', img: 'assets/waifu/happy.gif', duration: 2200,
-      lines: ['你干嘛～哎呦~ ', '哈哈！好开心！', '呀，今天运气真好~ '] },
-    { name: 'wave', img: 'assets/waifu/wave.gif', duration: 2200,
-      lines: ['嗨～欢迎来玩！ ', '你来啦！今天过得怎么样？', '哈喽哈喽～'] },
-    { name: 'shy', img: 'assets/waifu/shy.gif', duration: 2800,
-      lines: ['别、别一直盯着看啦… ', '呜…有点不好意思… ', '只可以看一下哦~ '] }
+/* ---------- 3. 右下角看板娘：Live2D Widget · Shizuku ---------- */
+/* xiazeyu/live2d-widget.js 3.1.4 + live2d-widget-model-shizuku 1.0.5
+   默认零上传（CDN 自动加载）；把 assets/live2d/ 整套传上去则优先本地，国内更快。 */
+const L2D_CFG = {
+  scripts: [
+    'assets/live2d/L2Dwidget.min.js',
+    'https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js',
+    'https://unpkg.com/live2d-widget@3.1.4/lib/L2Dwidget.min.js'
   ],
-  pokeActions: ['happy', 'wave'],   // 点一下在这里随机抽：笑 / 挥手招呼
+  models: [
+    'assets/live2d/shizuku/shizuku.model.json',
+    'https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json',
+    'https://unpkg.com/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json'
+  ],
+  width: 150, height: 300,
+  modelSound: false   // Shizuku 自带点击语音会和 BGM 打架，默认静音
+};
+// 台词沿用你自定义的句子，也可在 assets/waifu/waifu.json 里改
+const L2D_TALK_DEFAULT = {
   idleLines: ['欢迎光临～ ', '今天也要元气满满哦！', '要一起听首歌吗？', '嘤嘤嘤～ ', 'Stay curious, stay cozy. '],
-  comboShy: 3,                      // 连点几下会害羞
-  autoBlink: { min: 4200, max: 9500 },  // 静息时每隔多久随机眨一次眼
+  pokeLines: ['你干嘛～哎呦~ ', '哈哈！好开心！', '呀，今天运气真好~ ',
+              '嗨～欢迎来玩！ ', '你来啦！今天过得怎么样？', '哈喽哈喽～',
+              '诶？被你看到啦… ', '眨眨眼～ '],
+  shyLines: ['别、别一直盯着看啦… ', '呜…有点不好意思… ', '只可以看一下哦~ '],
+  comboShy: 3,
   bubbleMs: 3200
 };
-function mountWaifu() {
-  // 不提供任何内置立绘：只有 waifu.json 里的 GIF 真实存在时才出现在右下角
-  document.getElementById('persistent').insertAdjacentHTML('beforeend', `
-  <div id="waifu" style="display:none">
-    <div class="bubble" id="wbubble"></div>
-    <img class="girl" id="wgirl" alt="waifu">
-  </div>`);
 
-  const w = $('#waifu'), bub = $('#wbubble');
-  let timer, backTimer, comboTimer, blinkTimer;
-  let cfg = null, combo = 0, busy = false;
-  const pick = a => (a && a.length) ? a[Math.floor(Math.random() * a.length)] : '';
-  const idle = () => pick((cfg && cfg.idleLines) || WAIFU_DEFAULT.idleLines);
-  const bust = u => u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(); // 强制 GIF 从头播
-  const probe = u => new Promise(res => { const t = new Image();
-    t.onload = () => res(true); t.onerror = () => res(false); t.src = bust(u); });
-  const say = (txt, ms) => {
-    bub.textContent = txt; bub.classList.add('show');
-    clearTimeout(timer);
-    timer = setTimeout(() => bub.classList.remove('show'), ms || (cfg && cfg.bubbleMs) || 3600);
-  };
-  const setImg = u => {
-    const g = $('#wgirl');
-    if (!g || !u) return;
-    const back = cfg && cfg.idle;
-    g.onerror = () => { if (back) g.src = bust(back); g.onerror = null; };
-    g.src = bust(u);
-  };
-
-  // 播放一个动作：切 GIF + 弹台词气泡 + CSS 反馈，结束后回静息
-  // silent = true 时只动不说话（用于自动眨眼，免得一直弹气泡）
-  function act(a, silent) {
-    if (!a) return;
-    clearTimeout(backTimer); clearTimeout(blinkTimer);
-    busy = true;
-    w.dataset.act = a.name || 'happy';
-    w.removeAttribute('data-idle');
-    if (a.img && a._ok !== false) setImg(a.img);
-    if (!silent) say(pick(a.lines) || idle());
-    backTimer = setTimeout(() => {
-      w.dataset.act = ''; w.dataset.idle = '1'; busy = false;
-      if (cfg && cfg.idle) setImg(cfg.idle);
-      scheduleBlink();
-    }, a.duration || 1600);
-  }
-  // 静息时「时不时眨眼」：随机间隔自动切一次眨眼图，不出声
-  function scheduleBlink() {
-    clearTimeout(blinkTimer);
-    const b = (cfg && cfg.autoBlink) || WAIFU_DEFAULT.autoBlink;
-    const wait = b.min + Math.random() * Math.max(0, b.max - b.min);
-    blinkTimer = setTimeout(() => {
-      if (!busy && !document.hidden) {
-        const blink = (cfg && cfg.actions || []).find(a => a.name === 'blink');
-        act(blink || { name: 'blink', duration: 900 }, true);
-      } else scheduleBlink();
-    }, wait);
-  }
-  function onPoke() {
-    combo++; clearTimeout(comboTimer); comboTimer = setTimeout(() => combo = 0, 1800);
-    const list = (cfg && cfg.actions) || [];
-    // 连点达到阈值 → 必定害羞 + 羞涩气泡
-    const shy = list.find(a => a.name === 'shy');
-    if (shy && combo >= (cfg && cfg.comboShy || 3)) { combo = 0; act(shy); return; }
-    // 碰一下：在「笑」与「挥手招呼」里随机挑一个，带对应台词气泡
-    const names = (cfg && cfg.pokeActions) || WAIFU_DEFAULT.pokeActions;
-    let pool = list.filter(a => names.includes(a.name));
-    if (!pool.length) pool = list.filter(a => a.name !== 'blink' && a.name !== 'shy');
-    if (pool.length) { act(pool[Math.floor(Math.random() * pool.length)]); return; }
-    // 一张动作图都没配：只弹气泡 + 轻晃
-    clearTimeout(backTimer); w.dataset.act = 'happy'; w.removeAttribute('data-idle');
-    say(idle());
-    backTimer = setTimeout(() => { w.dataset.act = ''; w.dataset.idle = '1'; }, 600);
-  }
-
-  // 交互只靠「碰一下立绘」，右下角不再有任何按钮
-  w.dataset.idle = '1';
-  w.addEventListener('click', e => { if (e.target.closest('#wgirl')) onPoke(); });
-
-  // 只认 waifu.json + 自己上传的 GIF：没有预制立绘、没有占位小人
-  (async () => {
+const l2dPick = a => (a && a.length) ? a[Math.floor(Math.random() * a.length)] : '';
+function l2dLoadScript(url) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = url; s.async = true;
+    s.onload = () => res(true); s.onerror = () => rej(new Error(url));
+    document.head.appendChild(s);
+  });
+}
+async function l2dGetScript() {
+  // 本地目录必须同时有主脚本和 chunk（L2Dwidget.0.min.js），否则跳过走 CDN
+  const [local, ...cdns] = L2D_CFG.scripts;
+  try {
+    const dir = local.slice(0, local.lastIndexOf('/') + 1);
+    const h = await fetch(dir + 'L2Dwidget.0.min.js', { method: 'HEAD' });
+    if (h.ok) {
+      await l2dLoadScript(local);
+      if (window.L2Dwidget && typeof window.L2Dwidget.init === 'function') return true;
+    }
+  } catch (e) {}
+  for (const u of cdns) {
     try {
-      const r = await fetch('assets/waifu/waifu.json');
-      if (!r.ok) return;
-      cfg = Object.assign({}, WAIFU_DEFAULT, await r.json());
-      if (!cfg.idle || !(await probe(cfg.idle))) return;  // 没传图 → 右下角保持空白
-      // 预检每个动作贴图，缺图就只靠 CSS 演，不会出现裂图
-      cfg.actions = await Promise.all((cfg.actions || []).map(async a =>
-        Object.assign({}, a, { _ok: a.img ? await probe(a.img) : false })));
-      $('#wgirl').src = bust(cfg.idle);
-      w.style.display = '';                              // 图到位才现身
-      setTimeout(() => say(pick(cfg.idleLines) || idle()), 1600);
-      scheduleBlink();
+      await l2dLoadScript(u);
+      if (window.L2Dwidget && typeof window.L2Dwidget.init === 'function') return true;
     } catch (e) {}
+  }
+  return false;
+}
+async function l2dGetModel() {
+  for (const u of L2D_CFG.models) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.type === 'Live2D Model Setting' && j.model) return u;
+    } catch (e) {}
+  }
+  return null;
+}
+async function l2dGetTalk() {
+  const t = Object.assign({}, L2D_TALK_DEFAULT);
+  try {
+    const r = await fetch('assets/waifu/waifu.json');
+    if (r.ok) {
+      const j = await r.json();
+      ['idleLines', 'pokeLines', 'shyLines', 'comboShy', 'bubbleMs']
+        .forEach(k => { if (j[k] !== undefined) t[k] = j[k]; });
+    }
+  } catch (e) {}
+  return t;
+}
+function l2dMuteModelSound() {
+  if (L2D_CFG.modelSound || window.__hbL2DMuted) return;
+  window.__hbL2DMuted = true;
+  const orig = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (...args) {
+    // 模型音效路径带 /snd/；音乐播放器的 src 不带，正常放行
+    if (/\/snd\//.test(this.src || '')) return Promise.resolve();
+    return orig.apply(this, args);
+  };
+}
+function mountWaifu() {
+  // 气泡挂在常驻层，SPA 换页不会被替换掉
+  document.getElementById('persistent').insertAdjacentHTML('beforeend',
+    `<div id="wbubble" aria-live="polite"></div>`);
+  const bub = $('#wbubble');
+  let timer, comboTimer, combo = 0, shyUntil = 0, talk = L2D_TALK_DEFAULT;
+
+  const say = (txt, ms, shy) => {
+    if (!txt) return;
+    bub.textContent = txt;
+    bub.classList.toggle('shy', !!shy);
+    bub.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => bub.classList.remove('show'), ms || talk.bubbleMs || 3200);
+  };
+  // widget 在 window 上派发 tap，按坐标判断只响应「点到她身上」
+  function onTap(e) {
+    const cv = $('#live2dcanvas'); if (!cv) return;
+    const x = e.clientX ?? (e.touches && e.touches[0] && e.touches[0].clientX);
+    const y = e.clientY ?? (e.touches && e.touches[0] && e.touches[0].clientY);
+    if (x == null || y == null) return;
+    const r = cv.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    // 害羞期间锁一下：连点第 3 下之后别被第 4 下的普通台词盖掉
+    if (Date.now() < shyUntil) {
+      clearTimeout(timer);
+      timer = setTimeout(() => bub.classList.remove('show'), talk.bubbleMs || 3200);
+      return;
+    }
+    combo++; clearTimeout(comboTimer);
+    comboTimer = setTimeout(() => combo = 0, 1800);
+    if (combo >= (talk.comboShy || 3)) {
+      combo = 0; shyUntil = Date.now() + (talk.bubbleMs || 3200);
+      say(l2dPick(talk.shyLines), undefined, true);
+    } else say(l2dPick(talk.pokeLines));
+  }
+
+  (async () => {
+    talk = await l2dGetTalk();
+    if (!await l2dGetScript()) return;      // 脚本全挂 → 右下角保持干净，不报错
+    const model = await l2dGetModel();
+    if (!model) return;
+    l2dMuteModelSound();
+    window.L2Dwidget.init({
+      model:  { jsonPath: model, scale: 1 },
+      display:{ superSample: 2, width: L2D_CFG.width, height: L2D_CFG.height,
+                position: 'right', hOffset: 0, vOffset: 0 },
+      mobile: { show: true, scale: 1, motion: true },
+      name:   { canvas: 'live2dcanvas', div: 'live2d-widget' },
+      react:  { opacity: 1 },
+      dialog: { enable: false }             // 用站点自己的磨砂气泡，不用默认米黄框
+    });
+    if (window.L2Dwidget.on) window.L2Dwidget.on('tap', onTap);
+    setTimeout(() => say(l2dPick(talk.idleLines)), 1800);
+    setInterval(() => {
+      if (!document.hidden && Math.random() < .3) say(l2dPick(talk.idleLines));
+    }, 18000);
   })();
 }
 

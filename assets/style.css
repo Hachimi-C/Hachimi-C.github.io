@@ -284,44 +284,25 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 #plist .row .nm em { display: block; font-size: 10px; font-style: normal; opacity: .65; }
 #plist .emptyrow { padding: 16px 10px; font-size: 12px; color: var(--sub); line-height: 1.8; }
 
-/* ---------- 二次元萌妹：贴右下角 ---------- */
-#waifu { position: fixed; right: 0; bottom: 0; z-index: 75;
-  width: 132px; height: 168px; user-select: none; }
-#waifu .girl { width: 132px; height: 168px; display: block;
-  filter: drop-shadow(0 10px 18px rgba(120,80,170,.35));
-  cursor: pointer; transform-origin: 50% 90%;
-  animation: wLook 7s ease-in-out infinite; }
-#waifu img.girl { object-fit: contain; object-position: bottom right; }
-/* 静息：左右看看 + 轻微上下呼吸 */
-@keyframes wLook {
-  0%, 16%, 100% { transform: translate(0, 0) rotate(0deg); }
-  24%, 34%      { transform: translate(-6px, -2px) rotate(-2.5deg); }
-  44%, 54%      { transform: translate(6px, -2px) rotate(2.5deg); }
-  66%, 76%      { transform: translate(3px, -6px) rotate(1deg); }
-  86%           { transform: translate(-3px, -2px) rotate(-1deg); }
+/* ---------- 看板娘：Live2D Widget · Shizuku（贴右下角） ---------- */
+/* widget 自带 z-index:99999 会盖住侧栏/播放器，这里压回同一层级 */
+#live2d-widget.live2d-widget-container {
+  z-index: 75 !important;
+  bottom: 0 !important;
+  transform-origin: bottom right;
 }
-/* 动作（data-act 与 data-idle 互斥，由 JS 控制） */
-#waifu[data-act="blink"] .girl { animation: wBlink .55s ease; }
-#waifu[data-act="happy"] .girl { animation: wHappy .8s ease; }
-#waifu[data-act="wave"]  .girl { animation: wWave .9s ease; }
-#waifu[data-act="shy"]   .girl { animation: wShy 1s ease;
-  filter: drop-shadow(0 10px 20px rgba(244,143,192,.6)) saturate(1.18); }
-@keyframes wBlink { 0%,100% { transform: scaleY(1); } 45% { transform: scaleY(.87) translateY(3px); } }
-@keyframes wHappy { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-15px) scale(1.05); }
-                    70% { transform: translateY(-3px) scale(.98); } }
-@keyframes wWave  { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-9deg); }
-                    45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }
-@keyframes wShy   { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-8deg) translateX(-5px); }
-                    50% { transform: rotate(7deg) translateX(5px); } 80% { transform: rotate(-3deg); } }
-/* 气泡：浮在头顶正上方，绝不压到立绘 */
-#waifu .bubble { position: absolute; bottom: calc(100% - 4px); right: 0;
+#live2dcanvas { display: block; }
+
+/* 磨砂气泡：浮在人物头顶上方，不压立绘、不挡点击 */
+#wbubble { position: fixed; right: 8px; bottom: 310px; z-index: 80;
   max-width: 200px; width: max-content;
   padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 5px 14px;
   background: var(--glass-strong); border: 1px solid var(--brd); box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  opacity: 0; transform: translateY(6px) scale(.94); transition: .28s; pointer-events: none; }
-#waifu .bubble.show { opacity: 1; transform: none; }
-#waifu[data-act="shy"] .bubble::before { content: "🫣 "; }
+  opacity: 0; transform: translateY(6px) scale(.94); transition: .28s;
+  pointer-events: none; user-select: none; }
+#wbubble.show { opacity: 1; transform: none; }
+#wbubble.shy::before { content: "🫣 "; }
 
 /* ---------- 点击特效 ---------- */
 .clickfx { position: fixed; z-index: 999; pointer-events: none; font-size: 18px;
@@ -333,7 +314,7 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 @keyframes rp { to { transform: translate(-50%,-50%) scale(7); opacity: 0; } }
 
 /* ---------- 回到顶部 ---------- */
-#totop { position: fixed; right: 18px; bottom: 196px; z-index: 65; opacity: 0;
+#totop { position: fixed; right: 18px; bottom: 196px; z-index: 80; opacity: 0;
   transition: .3s; pointer-events: none; }
 #totop.show { opacity: 1; pointer-events: auto; }
 
@@ -342,9 +323,8 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   nav.top .inner { padding: 7px 10px; gap: 8px; min-height: 46px; }
   .brand { font-size: 14px; }
   #drawer { width: min(272px, 84vw); }
-  #waifu { width: 106px; height: 138px; }
-  #waifu .girl { width: 106px; height: 138px; }
-  #waifu .bubble { max-width: 156px; font-size: 11px; padding: 8px 11px; }
+  #live2d-widget.live2d-widget-container { transform: scale(.62); }
+  #wbubble { bottom: 200px; right: 6px; max-width: 160px; font-size: 11px; padding: 8px 11px; }
   #player { width: min(330px, calc(100vw - 20px)); left: 10px; bottom: 10px; padding: 10px; gap: 9px; }
   #player .cover { width: 42px; height: 42px; }
   #player .ctrl { gap: 2px; }
