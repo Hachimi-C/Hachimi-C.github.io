@@ -1,160 +1,72 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Hachimi-C's Little Corner 🌷</title>
-<style>
-  :root {
-    --pink: #ffb6c1;
-    --pink-deep: #ff8fab;
-    --pink-soft: #fff0f4;
-    --text: #5a4a4f;
-    --card: #ffffff;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-    color: var(--text);
-    background: var(--pink-soft);
-    line-height: 1.7;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
-
-  /* hero */
-  header {
-    text-align: center;
-    padding: 64px 20px 40px;
-    background: linear-gradient(180deg, #ffe3ec 0%, var(--pink-soft) 100%);
-  }
-  .avatar {
-    width: 140px; height: 140px;
-    border-radius: 50%;
-    border: 5px solid #fff;
-    box-shadow: 0 8px 24px rgba(255,143,171,.35);
-    object-fit: cover;
-    background: #fff;
-  }
-  h1 { font-size: 28px; margin: 18px 0 6px; color: var(--pink-deep); }
-  .sub { font-size: 15px; opacity: .85; }
-  .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .badge {
-    background: #fff; color: var(--pink-deep);
-    padding: 4px 12px; border-radius: 999px;
-    font-size: 12px; box-shadow: 0 2px 8px rgba(255,143,171,.2);
-  }
-
-  /* sections */
-  section { margin: 36px 0; }
-  h2 {
-    font-size: 19px; color: var(--pink-deep);
-    display: flex; align-items: center; gap: 8px;
-    margin-bottom: 16px;
-  }
-  .card {
-    background: var(--card);
-    border-radius: 16px;
-    padding: 20px 22px;
-    box-shadow: 0 4px 16px rgba(255,143,171,.12);
-    margin-bottom: 14px;
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(255,143,171,.22); }
-  .card h3 { font-size: 16px; margin-bottom: 6px; color: #d9537f; }
-  .card p { font-size: 14px; opacity: .9; }
-
-  .links a {
-    display: inline-block;
-    margin: 4px 8px 4px 0;
-    padding: 6px 14px;
-    background: var(--pink);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 999px;
-    font-size: 14px;
-    transition: background .2s;
-  }
-  .links a:hover { background: var(--pink-deep); }
-
-  blockquote {
-    border-left: 4px solid var(--pink);
-    padding: 4px 14px;
-    margin: 10px 0;
-    font-style: italic;
-    opacity: .9;
-  }
-
-  footer {
-    text-align: center;
-    padding: 40px 20px 24px;
-    font-size: 13px;
-    opacity: .8;
-  }
-  .wave { width: 100%; height: 60px; display: block; margin-top: 20px; }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hachimi-C · 玻璃小窝 🌷</title>
+<script>
+(function(){var t=localStorage.getItem('hb-theme'),d=window.matchMedia('(prefers-color-scheme: dark)').matches;
+document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(d?'dark':'light');})();
+</script>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script defer src="assets/site.js"></script>
 </head>
 <body>
 
-<header>
-  <img class="avatar" src="avatar.png" alt="Hachimi-C's avatar" />
-  <h1>🌷 Hachimi-C's Little Corner</h1>
-  <p class="sub">🐾 一个偷偷长在网上的小角落 · a tiny cozy corner of the internet</p>
-  <div class="badges">
-    <span class="badge">☕ coffee-powered</span>
-    <span class="badge">💗 built with HTML/CSS</span>
-    <span class="badge">🌱 status: wip</span>
+<nav class="top">
+  <div class="inner">
+    <span class="brand">🌷 Hachimi-C</span>
+    <div class="navlinks">
+      <a href="index.html">🏠 首页</a>
+      <a href="#posts">📖 文章</a>
+      <a href="#stats">📊 统计</a>
+      <a href="https://github.com/Hachimi-C" target="_blank" rel="noopener">🐙 GitHub</a>
+    </div>
+    <button class="iconbtn" id="themeBtn" title="切换主题">🌗</button>
   </div>
+</nav>
+
+<header class="hero">
+  <div class="halo"></div>
+  <img class="ava" src="avatar.png" alt="avatar"
+       onerror="this.style.display='none'">
+  <h1>Hachimi-C's Glass Corner</h1>
+  <p class="tagline">🫧 一个会发光、会唱歌、还有人陪你聊天的小窝</p>
+  <div class="badges">
+    <span>✨ glassmorphism</span><span>🌗 auto dark</span>
+    <span>📝 markdown blogs</span><span>🐱 waifu on duty</span>
+  </div>
+  <div class="glass" id="hitokoto">「正在向星星要一句话…」 ✨</div>
 </header>
 
 <div class="wrap">
 
-  <section>
-    <h2>👋 嗨，我是 Hachimi-C</h2>
-    <div class="card">
-      <p>你好呀，很高兴你逛到这里～ 🌸 这里是我的个人小站，用来放我做的东西、写的小笔记，还有各种奇奇怪怪但很可爱的灵感收集 ✨</p>
-      <blockquote>「慢慢来，比较快。」</blockquote>
-    </div>
+  <section id="stats" class="stats">
+    <div class="stat glass"><div class="num" id="stPosts">–</div><div class="lab">📖 文章</div></div>
+    <div class="stat glass"><div class="num" id="stWords">–</div><div class="lab">✍️ 字数</div></div>
+    <div class="stat glass"><div class="num" id="stTags">–</div><div class="lab">🏷 标签</div></div>
+    <div class="stat glass"><div class="num" id="stLast">–</div><div class="lab">🌱 最近更新</div></div>
+    <div class="stat glass"><div class="num" id="busuanzi_value_site_pv">·</div><div class="lab">👀 浏览</div></div>
+    <div class="stat glass"><div class="num" id="busuanzi_value_site_uv">·</div><div class="lab">🐾 访客</div></div>
   </section>
 
-  <section>
-    <h2>💻 项目 · Projects</h2>
-    <div class="card">
-      <h3>✨ 项目一</h3>
-      <p>一句话介绍这个 cute little project 是做什么的。</p>
+  <section class="toolbar glass">
+    <div class="searchbox">
+      <span>🔍</span>
+      <input id="search" type="search" placeholder="搜标题、标签或正文… （Esc 清空）" autocomplete="off">
     </div>
-    <div class="card">
-      <h3>🧸 项目二</h3>
-      <p>一句话介绍另一个你做过、玩过的小玩意儿。</p>
-    </div>
+    <div class="tagcloud" id="tagcloud">🏷 正在整理标签…</div>
   </section>
 
-  <section>
-    <h2>🧺 关于这个仓库 · About This Repo</h2>
-    <div class="card">
-      <p>这个仓库托管的就是我的个人网站，通过 <b>GitHub Pages</b> 部署在 <code>hachimi-c.github.io</code>。纯静态页面，没有厚重框架，只有 HTML + CSS 和一点点 JavaScript 🍡 push 一下就上线啦～</p>
-    </div>
-  </section>
+  <h2 class="sec-title" id="posts">📖 文章索引 <small id="count">加载中…</small></h2>
+  <div class="postlist" id="postlist"><div class="empty glass">正在把文章从 blogs/ 里抱出来 🫧</div></div>
 
-  <section>
-    <h2>🔗 在网络世界找我</h2>
-    <div class="card links">
-      <a href="https://github.com/Hachimi-C">🐙 GitHub</a>
-      <a href="#">📮 Email</a>
-      <a href="#">🐦 Twitter</a>
-      <a href="#">🎨 Blog</a>
-    </div>
-  </section>
-
+  <footer class="foot">
+    made with 💗 ☕ &amp; a lot of blur · Hachimi-C<br>
+    新增文章只要往 <code>blogs/</code> 丢一个 <code>.md</code> 就好，索引会自动长出来 🌱
+  </footer>
 </div>
-
-<footer>
-  <p>🌷 谢谢你愿意停下来看看这里 · made with 💗 & ☕ by Hachimi-C</p>
-  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none">
-    <path fill="#ffb6c1" fill-opacity="0.5" d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z"></path>
-    <path fill="#ff8fab" fill-opacity="0.4" d="M0,40 C360,10 1080,60 1440,35 L1440,60 L0,60 Z"></path>
-  </svg>
-</footer>
 
 </body>
 </html>
