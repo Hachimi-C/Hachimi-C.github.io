@@ -54,23 +54,22 @@ function initClickFX() {
   }, { passive: true });
 }
 
-/* ---------- 3. 右下角自定义萌妹（无任何预制立绘） ---------- */
+/* ---------- 3. 右下角自定义 ---------- */
 // 动作、贴图、台词、行为全部写在 assets/waifu/waifu.json
 const WAIFU_DEFAULT = {
   idle: 'assets/waifu/idle.gif',
   actions: [
     { name: 'blink', img: 'assets/waifu/blink.gif', duration: 1200,
-      lines: ['诶？被你看到啦 👀', '眨眨眼～ ✨'] },
+      lines: ['诶？被你看到啦… ', '眨眨眼～ '] },
     { name: 'happy', img: 'assets/waifu/happy.gif', duration: 2200,
-      lines: ['嘿嘿～被你戳到啦 🌷', '噗嗤，好开心！ ✨', '呀，今天运气真好 💗'] },
+      lines: ['你干嘛～哎呦~ ', '哈哈！好开心！', '呀，今天运气真好~ '] },
     { name: 'wave', img: 'assets/waifu/wave.gif', duration: 2200,
-      lines: ['嗨嗨～欢迎来玩！ 👋', '你来啦！今天过得怎么样？ ✨', '哈喽哈喽～这边这边 🐾'] },
+      lines: ['嗨～欢迎来玩！ ', '你来啦！今天过得怎么样？', '哈喽哈喽～'] },
     { name: 'shy', img: 'assets/waifu/shy.gif', duration: 2800,
-      lines: ['别、别一直盯着看啦… 💗', '呜…有点不好意思 🫣', '只可以看一下下哦！'] }
+      lines: ['别、别一直盯着看啦… ', '呜…有点不好意思… ', '只可以看一下哦~ '] }
   ],
   pokeActions: ['happy', 'wave'],   // 点一下在这里随机抽：笑 / 挥手招呼
-  idleLines: ['欢迎来到小窝～ 🌷', '今天也要元气满满哦！ ✨', '要一起听首歌吗？ 🎵',
-              '新文章写好记得 push 上来呀～', 'Stay curious, stay cozy. 🫧'],
+  idleLines: ['欢迎光临～ ', '今天也要元气满满哦！', '要一起听首歌吗？', '嘤嘤嘤～ ', 'Stay curious, stay cozy. '],
   comboShy: 3,                      // 连点几下会害羞
   autoBlink: { min: 4200, max: 9500 },  // 静息时每隔多久随机眨一次眼
   bubbleMs: 3200
@@ -480,11 +479,9 @@ function mountComments() {
 function mountDrawer() {
   const links = [
     { ico: '🏠', txt: '首页',       href: 'index.html' },
-    { ico: '📖', txt: '文章索引',   href: 'index.html#posts' },
-    { ico: '📊', txt: '统计',       href: 'index.html#stats' },
-    { ico: '🔍', txt: '搜索文章',   href: 'index.html#searchbar' },
+    { ico: '📖', txt: '文章',   href: 'index.html#posts' },
+    { ico: '🔍', txt: '搜索',   href: 'index.html#searchbar' },
     { ico: '🐙', txt: 'GitHub',     href: `https://github.com/${CFG.owner}`, out: true },
-    { ico: '💬', txt: '留言 / 评论', href: 'index.html#posts' }
   ];
   document.getElementById('persistent').insertAdjacentHTML('beforeend', `
   <div id="drawerMask"></div>
@@ -500,7 +497,7 @@ function mountDrawer() {
       ${links.map(l => `<a href="${l.href}"${l.out ? ' target="_blank" rel="noopener"' : ''}>
         <span class="ico">${l.ico}</span><span>${l.txt}</span><span class="arrow">→</span></a>`).join('')}
     </nav>
-    <div class="dfoot">🌷 made with 💗 ☕ &amp; a lot of blur<br>右滑叫出我 · 左滑 / 点空白 / Esc 收起</div>
+    <div class="dfoot">Made by Hachimi-C &amp; 哈基丞相<br>右滑叫出我 · 左滑 / 点空白 / Esc 收起</div>
   </aside>`);
 
   const d = $('#drawer'), mask = $('#drawerMask');
