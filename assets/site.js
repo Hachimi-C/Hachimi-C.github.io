@@ -28,10 +28,12 @@ function applyTheme(t) {
   if (gf) gf.contentWindow.postMessage({ giscus: { setConfig: { theme: mode === 'dark' ? 'dark' : 'light' } } }, '*');
 }
 function initTheme() {
-  let t = localStorage.getItem('hb-theme') || 'sys';
-  applyTheme(t);
+  applyTheme(localStorage.getItem('hb-theme') || 'sys');
   mq.addEventListener('change', () => { if ((localStorage.getItem('hb-theme') || 'sys') === 'sys') applyTheme('sys'); });
-  $('#themeBtn')?.addEventListener('click', () => {
+  // 委托到 document：#view 换页后按钮仍是新元素，不会丢监听
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#themeBtn')) return;
+    let t = localStorage.getItem('hb-theme') || 'sys';
     t = t === 'sys' ? 'light' : t === 'light' ? 'dark' : 'sys';
     if (t === 'sys') localStorage.removeItem('hb-theme'); else localStorage.setItem('hb-theme', t);
     applyTheme(t);
@@ -75,7 +77,7 @@ const WAIFU_DEFAULT = {
 };
 function mountWaifu() {
   // 不提供任何内置立绘：只有 waifu.json 里的 GIF 真实存在时才出现在右下角
-  document.body.insertAdjacentHTML('beforeend', `
+  document.getElementById('persistent').insertAdjacentHTML('beforeend', `
   <div id="waifu" style="display:none">
     <div class="bubble" id="wbubble"></div>
     <img class="girl" id="wgirl" alt="waifu">
@@ -169,47 +171,120 @@ function mountWaifu() {
   })();
 }
 
-/* ---------- 4. 音乐播放器 ---------- */
+/* ---------- 4. 音乐播放器（常驻，不随 #view 替换，切页不断歌） ---------- */
+const MODES = [
+  { id: 'order',   ico: '🔁', label: '顺序播放' },
+  { id: 'loop',    ico: '🔂', label: '单曲循环' },
+  { id: 'shuffle', ico: '🔀', label: '随机播放' }
+];
 function mountPlayer() {
-  document.body.insertAdjacentHTML('beforeend', `
+  document.getElementById('persistent').insertAdjacentHTML('beforeend', `
   <div class="glass" id="player">
     <button class="fold" id="pFold" title="收起/展开">◀</button>
     <div class="cover" id="pCover"></div>
     <div class="info">
-      <div class="t" id="pTitle">♪ 小窝 BGM</div>
-      <div class="a" id="pArtist">读取 music.json…</div>
+      <div class="t" id="pTitle"><span>♪ 小窝 BGM</span></div>
+      <div class="a" id="pArtist"><span>读取 music.json…</span></div>
       <div class="bar"><i id="pBar"></i></div>
     </div>
     <div class="ctrl">
-      <button id="pPrev">⏮</button><button id="pPlay">▶</button><button id="pNext">⏭</button>
+      <button id="pMode" title="播放模式">🔁</button>
+      <button id="pPrev" title="上一首">⏮</button>
+      <button id="pPlay" title="播放/暂停">▶</button>
+      <button id="pNext" title="下一首">⏭</button>
     </div>
   </div>`);
+
   const audio = new Audio(); audio.preload = 'metadata';
-  let list = [], cur = 0, folded = false;
+  const KEY = 'hb-player-state';
+  let list = [], cur = 0, folded = false, mode = 'order', restored = false;
+  try { mode = localStorage.getItem(KEY + '-mode') || 'order'; } catch (e) {}
+  if (!MODES.some(m => m.id === mode)) mode = 'order';
+
+  const paintMode = () => {
+    const m = MODES.find(x => x.id === mode) || MODES[0];
+    const b = $('#pMode');
+    b.textContent = m.ico; b.title = m.label + '（点击切换）';
+    b.classList.toggle('on', mode !== 'order');
+  };
+  // 文案完整保存在 title，过长时自动跑马灯，不再被硬截断
+  const setLine = (id, txt) => {
+    const box = $(id); if (!box) return;
+    box.innerHTML = `<span>${esc(txt)}</span>`; box.title = txt;
+    box.classList.remove('rolling'); box.style.removeProperty('--shift');
+    setTimeout(() => { const sp = box.firstElementChild; if (!sp) return;
+      const over = sp.scrollWidth - box.clientWidth;
+      if (over > 4) { box.style.setProperty('--shift', over + 'px'); box.classList.add('rolling'); }
+    }, 60);
+  };
   const setInfo = (t, a, cover) => {
-    $('#pTitle').textContent = t; $('#pArtist').textContent = a;
+    setLine('#pTitle', t); setLine('#pArtist', a);
     $('#pCover').style.background = cover ? `url("${cover}") center/cover` : 'linear-gradient(135deg,var(--accent),var(--accent2))';
   };
-  const play = () => { if (!list.length) return;
-    audio.src = list[cur].src; setInfo(list[cur].title, list[cur].artist || 'Hachimi-C', list[cur].cover);
-    audio.play().then(() => { $('#pPlay').textContent = '⏸'; $('#player').classList.add('playing'); })
-      .catch(() => { $('#pArtist').textContent = '音频加载失败，检查 music/ 路径'; });
+  const nextIndex = dir => {
+    if (!list.length) return 0;
+    if (mode === 'shuffle' && list.length > 1) {
+      let n; do { n = Math.floor(Math.random() * list.length); } while (n === cur);
+      return n;
+    }
+    return (cur + dir + list.length) % list.length;
   };
-  const toggle = () => { if (!list.length) return; audio.paused ? (audio.src ? audio.play() : play()) : audio.pause(); };
+  const save = () => { try {
+    localStorage.setItem(KEY, JSON.stringify({ i: cur, t: audio.currentTime || 0, playing: !audio.paused }));
+  } catch (e) {} };
+  const play = (seek) => { if (!list.length) return;
+    const it = list[cur];
+    if (audio.src !== new URL(it.src, location.href).href) audio.src = it.src;
+    setInfo(it.title, it.artist || 'Hachimi-C', it.cover);
+    if (typeof seek === 'number' && seek > 0) {
+      const go = () => { try { audio.currentTime = seek; } catch (e) {} audio.removeEventListener('loadedmetadata', go); };
+      audio.addEventListener('loadedmetadata', go);
+    }
+    audio.play().then(() => { $('#pPlay').textContent = '⏸'; $('#player').classList.add('playing'); })
+      .catch(() => { setLine('#pArtist', '点 ▶ 继续播放'); $('#pPlay').textContent = '▶'; });
+    save();
+  };
+  const toggle = () => { if (!list.length) return;
+    if (audio.paused) { audio.src ? audio.play().catch(() => play()) : play(); } else audio.pause(); };
+
   $('#pPlay').addEventListener('click', toggle);
-  $('#pNext').addEventListener('click', () => { cur = (cur + 1) % list.length; play(); });
-  $('#pPrev').addEventListener('click', () => { cur = (cur - 1 + list.length) % list.length; play(); });
-  $('#pFold').addEventListener('click', () => { folded = !folded; $('#player').classList.toggle('mini', folded); $('#pFold').textContent = folded ? '▶' : '◀'; });
+  $('#pNext').addEventListener('click', () => { cur = nextIndex(1); play(); });
+  $('#pPrev').addEventListener('click', () => { cur = nextIndex(-1); play(); });
+  $('#pMode').addEventListener('click', () => {
+    mode = MODES[(MODES.findIndex(m => m.id === mode) + 1) % MODES.length].id;
+    try { localStorage.setItem(KEY + '-mode', mode); } catch (e) {}
+    paintMode();
+    const m = MODES.find(x => x.id === mode);
+    const a = $('#pArtist'); a.title = m.label; // 轻量提示，不打断播放
+    $('#pMode').animate?.([{ transform: 'scale(.7) rotate(-30deg)' },
+      { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 320);
+  });
+  $('#pFold').addEventListener('click', () => { folded = !folded;
+    $('#player').classList.toggle('mini', folded); $('#pFold').textContent = folded ? '▶' : '◀'; });
   audio.addEventListener('play',  () => { $('#pPlay').textContent = '⏸'; $('#player').classList.add('playing'); });
-  audio.addEventListener('pause', () => { $('#pPlay').textContent = '▶'; $('#player').classList.remove('playing'); });
-  audio.addEventListener('ended', () => { cur = (cur + 1) % list.length; play(); });
+  audio.addEventListener('pause', () => { $('#pPlay').textContent = '▶'; $('#player').classList.remove('playing'); save(); });
+  audio.addEventListener('ended', () => {
+    if (mode === 'loop') { audio.currentTime = 0; audio.play().catch(() => {}); }
+    else { cur = nextIndex(1); play(); }
+  });
+  let tick = 0;
   audio.addEventListener('timeupdate', () => {
     if (audio.duration) $('#pBar').style.width = (audio.currentTime / audio.duration * 100) + '%';
+    if (++tick % 8 === 0) save();
   });
+  // 真·刷新页面时恢复上次进度（站内切页不会走到这里，歌一直在响）
+  window.addEventListener('pagehide', save);
+  paintMode();
+
   fetch('music.json').then(r => r.json()).then(j => {
     list = (Array.isArray(j) ? j : j.list || []).filter(x => x && x.src);
-    if (!list.length) setInfo('♪ 还没有歌', '把 mp3 放进 music/ 并填 music.json', '');
-    else setInfo(list[0].title, list[0].artist || '点 ▶ 开始', list[0].cover);
+    if (!list.length) { setInfo('♪ 还没有歌', '把 mp3 放进 music/ 并填 music.json', ''); return; }
+    let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (st && Number.isInteger(st.i) && st.i >= 0 && st.i < list.length) { cur = st.i; restored = true; }
+    const it = list[cur];
+    setInfo(it.title, it.artist || '点 ▶ 开始', it.cover);
+    if (restored && st && st.playing) play(st.t || 0);      // 真刷新也尽量接着响
+    else if (restored && st && st.t > 0) setLine('#pArtist', (it.artist || 'Hachimi-C') + ' · 点 ▶ 接着听');
   }).catch(() => setInfo('♪ 小窝 BGM', 'music.json 未找到（本地请用 http.server）', ''));
 }
 
@@ -221,7 +296,7 @@ function initHitokoto() {
   fetch(CFG.hitokoto).then(r => r.json()).then(j => put(j.hitokoto || j.text || j.data, j.from || j.from_who || ''))
     .catch(() => put(FALLBACK[Math.floor(Math.random() * FALLBACK.length)], '小窝留言'));
   el.style.cursor = 'pointer'; el.title = '点一下换一句';
-  el.addEventListener('click', () => initHitokoto());
+  el.onclick = () => initHitokoto();   // 覆盖式绑定，路由换页后不会越叠越多
 }
 
 /* ---------- 6. 文章索引（自动发现 blogs/ 下所有 .md） ---------- */
@@ -378,6 +453,8 @@ async function renderPost() {
 /* ---------- 10. 评论（utterances / giscus，基于 GitHub，无需后端） ---------- */
 function mountComments() {
   const box = $('#comments'); if (!box || CFG.comment === 'off') return;
+  // SPA 换页时清掉上一次留下的脚本/iframe，只保留标题与提示
+  $$('script, iframe, .utterances, .giscus', box).forEach(n => n.remove());
   const dark = document.documentElement.dataset.theme === 'dark';
   if (CFG.comment === 'giscus') {
     const s = document.createElement('script');
@@ -409,7 +486,7 @@ function mountDrawer() {
     { ico: '🐙', txt: 'GitHub',     href: `https://github.com/${CFG.owner}`, out: true },
     { ico: '💬', txt: '留言 / 评论', href: 'index.html#posts' }
   ];
-  document.body.insertAdjacentHTML('beforeend', `
+  document.getElementById('persistent').insertAdjacentHTML('beforeend', `
   <div id="drawerMask"></div>
   <aside id="drawer" aria-label="侧边导航">
     <div class="dhead">
@@ -426,13 +503,17 @@ function mountDrawer() {
     <div class="dfoot">🌷 made with 💗 ☕ &amp; a lot of blur<br>右滑叫出我 · 左滑 / 点空白 / Esc 收起</div>
   </aside>`);
 
-  const d = $('#drawer'), mask = $('#drawerMask'), btn = $('#menuBtn');
+  const d = $('#drawer'), mask = $('#drawerMask');
   const setOpen = on => {
     d.classList.toggle('on', on); mask.classList.toggle('on', on);
     document.body.classList.toggle('drawer-open', on);
+    const btn = $('#menuBtn');   // #view 会被替换，每次重新取
     if (btn) { btn.setAttribute('aria-expanded', String(on)); btn.textContent = on ? '✕' : '☰'; }
   };
-  btn?.addEventListener('click', () => setOpen(!d.classList.contains('on')));
+  // 委托到 document，汉堡按钮换页后依然生效
+  document.addEventListener('click', e => {
+    if (e.target.closest('#menuBtn')) setOpen(!d.classList.contains('on'));
+  });
   mask.addEventListener('click', () => setOpen(false));
   $('#dClose').addEventListener('click', () => setOpen(false));
   $$('#drawer .dnav a').forEach(a => a.addEventListener('click', () => setOpen(false)));
@@ -454,7 +535,8 @@ function mountDrawer() {
 
 /* ---------- 12. 回到顶部 / 访客统计 ---------- */
 function mountMisc() {
-  document.body.insertAdjacentHTML('beforeend', `<button class="iconbtn glass" id="totop" title="回到顶部">↑</button>`);
+  document.getElementById('persistent').insertAdjacentHTML('beforeend',
+    `<button class="iconbtn glass" id="totop" title="回到顶部">↑</button>`);
   const b = $('#totop');
   addEventListener('scroll', () => b.classList.toggle('show', scrollY > 420), { passive: true });
   b.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
@@ -468,8 +550,70 @@ function mountMisc() {
   }
 }
 
+/* ---------- 13. 站内无刷新路由：切页只换 #view，播放器/萌妹保持在 #persistent ---------- */
+function initView(fromNav) {
+  initHitokoto();
+  renderHome();
+  renderPost();
+  if (fromNav) {
+    $('#totop')?.classList.remove('show');
+    scrollTo(0, 0);
+  }
+}
+function initRouter() {
+  const samePageHash = u => u.pathname === location.pathname && u.search === location.search;
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]'); if (!a) return;
+    if (a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    const raw = a.getAttribute('href');
+    if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+    const u = new URL(raw, location.href);
+    if (u.origin !== location.origin) return;
+    if (!/\.html($|\?)/i.test(u.pathname)) return;
+    if (samePageHash(u) && !u.hash) return;            // 同一个页面，无需换
+    if (samePageHash(u) && u.hash) return;             // 同页锚点交给浏览器原生滚动
+    e.preventDefault();
+    navigate(u.href, true);
+  });
+  addEventListener('popstate', () => navigate(location.href, false));
+}
+async function navigate(url, push) {
+  const u = new URL(url, location.href);
+  if (push) history.pushState({}, '', u.href);
+  try {
+    const r = await fetch(u.href, { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const ov = $('#view'); if (!ov || !doc.body) throw new Error('no view');
+    // 兼容两种写法：HTML 里自带 #view 就取它，否则取整个 body（无需改动你的 HTML）
+    const nv = doc.querySelector('#view');
+    document.title = doc.title;
+    ov.innerHTML = nv ? nv.innerHTML : doc.body.innerHTML;
+    initView(true);
+    if (u.hash) setTimeout(() => {
+      try { document.querySelector(u.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) {}
+    }, 160);
+  } catch (err) {
+    location.href = u.href;   // 兜底：拿不到就老老实实整页跳转
+  }
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme(); initClickFX(); mountDrawer(); mountWaifu(); mountPlayer();
-  initHitokoto(); mountMisc(); renderHome(); renderPost();
+  // 自动把当前页面内容包进 #view（所以 index.html / post.html 不用改一行）
+  let view = $('#view');
+  if (!view) {
+    view = document.createElement('div'); view.id = 'view';
+    while (document.body.firstChild) view.appendChild(document.body.firstChild);
+    document.body.appendChild(view);
+  }
+  // 常驻层：播放器、萌妹、抽屉、回到顶部都挂这里，换页不会被替换掉
+  const p = document.createElement('div'); p.id = 'persistent';
+  document.body.appendChild(p);
+
+  initTheme(); initClickFX(); initRouter();
+  mountDrawer(); mountWaifu(); mountPlayer(); mountMisc();
+  initView();          // 按当前页面渲染首页或文章页
 });

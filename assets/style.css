@@ -225,8 +225,8 @@ mark { background: linear-gradient(transparent 55%, var(--accent2) 55%); color: 
 
 footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); font-size: 13px; }
 
-/* ---------- 音乐播放器 ---------- */
-#player { position: fixed; left: 18px; bottom: 18px; z-index: 70; width: 262px;
+/* ---------- 音乐播放器（常驻层，切页不重建） ---------- */
+#player { position: fixed; left: 18px; bottom: 18px; z-index: 70; width: 330px;
   padding: 12px; display: flex; gap: 11px; align-items: center; transition: transform .4s, opacity .4s; }
 #player.mini { transform: translateX(calc(-100% + 46px)); opacity: .85; }
 #player .cover { width: 46px; height: 46px; border-radius: 12px; flex: none; object-fit: cover;
@@ -234,14 +234,21 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 #player.playing .cover { animation: spin 7s linear infinite; border-radius: 50%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #player .info { flex: 1; min-width: 0; }
-#player .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#player .a { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 歌名过长时自动跑马灯，短名正常显示；title 里始终有全名 */
+#player .t, #player .a { overflow: hidden; white-space: nowrap; }
+#player .t { font-size: 13px; font-weight: 700; }
+#player .a { font-size: 11px; color: var(--sub); }
+#player .t > span, #player .a > span { display: inline-block; white-space: nowrap; }
+#player .rolling > span { animation: wm 9s linear infinite alternate; }
+@keyframes wm { 0%, 15% { transform: translateX(0); }
+                85%, 100% { transform: translateX(calc(-1 * var(--shift, 0px))); } }
 #player .bar { height: 3px; background: var(--chip); border-radius: 3px; margin-top: 6px; overflow: hidden; }
 #player .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,var(--accent),var(--accent2)); }
-#player .ctrl { display: flex; gap: 4px; }
+#player .ctrl { display: flex; gap: 4px; flex: none; }
 #player .ctrl button { width: 26px; height: 26px; border-radius: 50%; font-size: 11px;
-  background: var(--chip); display: grid; place-items: center; }
+  background: var(--chip); display: grid; place-items: center; transition: .2s; }
 #player .ctrl button:hover { background: var(--accent); color: #fff; }
+#player .ctrl button.on { background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #fff; }
 #player .fold { position: absolute; right: -11px; top: -11px; width: 24px; height: 24px;
   border-radius: 50%; font-size: 11px; background: var(--glass-strong); border: 1px solid var(--brd); }
 
@@ -306,7 +313,10 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   #waifu { width: 106px; height: 138px; }
   #waifu .girl { width: 106px; height: 138px; }
   #waifu .bubble { max-width: 156px; font-size: 11px; padding: 8px 11px; }
-  #player { width: 208px; left: 8px; bottom: 8px; }
+  #player { width: min(330px, calc(100vw - 20px)); left: 10px; bottom: 10px; padding: 10px; gap: 9px; }
+  #player .cover { width: 42px; height: 42px; }
+  #player .ctrl { gap: 3px; }
+  #player .ctrl button { width: 24px; height: 24px; font-size: 10px; }
   #totop { bottom: 152px; }
   .article { padding: 22px 18px; }
 }
