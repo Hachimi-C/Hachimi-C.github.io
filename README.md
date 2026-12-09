@@ -1,86 +1,57 @@
-# 🌷 Hachimi-C's Glass Corner
+<div align="center">
 
-零构建的 GitHub Pages 个人博客：磨砂玻璃 · 深浅色 · Markdown 文章 · KaTeX 公式 · 常驻音乐 · 右下角萌妹。
+# 哈基丞相の小站
 
-## 上线
+**Hachimi-C's Personal Site**
+*A tiny, breathing corner of the internet.*
 
-1. 全部文件放进仓库 `Hachimi-C.github.io` 的**根目录**
-2. **确认 `.nojekyll` 也在根目录**（关掉 Jekyll，否则 `.md` 会变 HTML，列表出现乱码）
-3. Settings → Pages → `Deploy from a branch` → `main` / `/ (root)` → Save，等 1~10 分钟
+[🌐 来逛逛](https://hachimi-c.github.io) · [⭐ 仓库](https://github.com/Hachimi-C/Hachimi-C.github.io)
 
-本地预览别双击：`python3 -m http.server 8000`。
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-online-9b7bf0?style=flat-square)
+![Zero Build](https://img.shields.io/badge/build-none-7fd8f5?style=flat-square)
+![Live2D](https://img.shields.io/badge/Live2D-Shizuku-ff9fd2?style=flat-square)
 
-## 目录
+</div>
 
-```
-index.html / post.html   首页 / 文章页
-assets/site.js           全部交互   ← 升级只需覆盖它和 style.css
-assets/style.css         皮肤
-assets/waifu/waifu.json  看板娘台词
-assets/live2d/           Live2D 脚本 + Shizuku 模型（可选离线包）
-blogs/*.md               每篇文章一个文件
-blogs/manifest.json      索引（脚本自动维护）
-music.json + music/      歌单 + 音频
-.nojekyll                ⚠️ 别漏
-```
-
-## 发文章
-
-```bash
-python3 newpost.py "标题" -t 生活,碎碎念 -s "一句话摘要"
-git add . && git commit -m "new post 🌷" && git push
-```
-
-或直接往 `blogs/` 丢一个 `.md`，首页会自动发现：
-
-```markdown
----
-title: 标题
-date: 2026-12-10
-tags: [随笔]
-summary: 列表里的一句话
 ---
 
-# 正文…
-```
+一个纯静态的个人小站：写点东西、放点歌，还有一位会眨眼、会害羞的看板娘住在右下角~
 
-## 音乐
+## ✨ 小站里有什么
 
-`music.json` 里**每首写一个 `{}`**；或只把 mp3 丢进 `music/` 让它自动发现（等 1~10 分钟）。
-跑 `python3 newmusic.py` 可立即生成歌单。
+**看得见的**
+磨砂玻璃与流动光斑 · 深浅色跟随系统，也可一键切换 · 点一下会飘花 🌸 · 一行顶栏 + 右滑叫出的侧栏
 
-播放器：`☰` 列表 / `🔁` 模式（顺序·单曲循环·随机）/ `⏮ ▶ ⏭`。切进文章**不断歌**。
+**读得顺的**
+每篇文章一个独立 `.md` · 全文搜索、标签筛选、按月索引 · 文章 / 字数 / 标签统计 · LaTeX 公式自动排版，长公式可横滑
 
-## 看板娘（Live2D · Shizuku）
+**会陪你的**
+右上角一句随机「一言」 · 左下角常驻播放器，**翻页不断歌** · 右下角 Live2D **Shizuku**：静息张望眨眼、点她会说话、连点会脸红 🫣
 
-右下角是 [live2d-widget](https://github.com/xiazeyu/live2d-widget.js) 的 **Shizuku** 模型，
-静息会左右张望、眨眼，点她触发模型动作 + 磨砂气泡，连点 3 下害羞 🫣。
+**能聊天的**
+文章底部用 GitHub 账号留言，聊聊也行 🐾
 
-- **零上传**：脚本与模型自动从 jsdelivr / unpkg 加载，挂了会静默隐藏，不报错
-- **国内加速**：把 `assets/live2d/` 整套上传，会优先走本地，完全离线（整包已自带）
-- 台词在 `assets/waifu/waifu.json`（`idleLines` / `pokeLines` / `shyLines` / `comboShy`）
-- 模型自带点击语音默认静音，避免和 BGM 打架；想听改 `L2D_CFG.modelSound: true`
-- 尺寸 / CDN 在 `site.js` 的 `L2D_CFG`，位置在 `style.css` 的 `#live2d-widget`
+## 🧰 用什么做的
 
-> 旧的 `idle.gif` 等 GIF 已不再使用，删掉即可。
+零构建、零后端、零框架——推上去就是网站。
 
-## 公式
-
-文章里直接写 `$$…$$`（块级）或 `$…$`（行内），自动用 KaTeX 排版，长公式可横滑；代码块里的 `$` 原样保留。
-
-## 配置
-
-| 改什么 | 在哪 |
+| | |
 | --- | --- |
-| 用户名 / 仓库 | `site.js` 顶部 `CFG.owner` / `CFG.repo` |
-| 头像 | 根目录 `avatar.png` |
-| 一言 | `CFG.hitokoto` |
-| 配色 | `style.css` 顶部 `--accent*` |
-| 评论 | 装一次 [utterances](https://github.com/apps/utterances) 并开启 Issues；`CFG.comment: 'off'` 可关 |
-| 看板娘 | `L2D_CFG`（尺寸 / CDN / 音效）；台词在 `waifu.json` |
-| 主题 | 右上角 🌗：跟随系统 → 浅 → 深 |
+| 托管 | [GitHub Pages](https://pages.github.com) |
+| 文章 | [marked](https://marked.js.org) + [KaTeX](https://katex.org) |
+| 看板娘 | [live2d-widget](https://github.com/xiazeyu/live2d-widget.js) · [Shizuku 模型](https://github.com/xiazeyu/live2d-widget-models) |
+| 留言 | [utterances](https://utteranc.es) |
+| 一言 | [Hitokoto](https://hitokoto.cn) |
 
-> 💡 升级只需覆盖 `assets/site.js` + `assets/style.css`，文章、歌单、模型都不用动。
-> 右滑叫出侧栏 · 点任意处飘花 · 一言点一下换一句 · 搜索按 `Esc` 清空。
+## 📮 留个言
 
-made with 💗 ☕ & a lot of blur by Hachimi-C
+在任意文章底部用 GitHub 账号说句话就好，评论会安静地躺在仓库 Issues 里。
+也欢迎 ⭐ 一下，让这个小角落被多看见一点 🌷
+
+---
+
+<div align="center">
+
+Made by 哈基丞相 **Hachimi-C**
+
+</div>
