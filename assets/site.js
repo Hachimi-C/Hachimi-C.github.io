@@ -271,7 +271,7 @@ function mountPlayer() {
     if (audio.duration) $('#pBar').style.width = (audio.currentTime / audio.duration * 100) + '%';
     if (++tick % 8 === 0) save();
   });
-  // 真·刷新页面时恢复上次进度（站内切页不会走到这里，歌一直在响）
+  // 刷新页面时恢复上次进度
   window.addEventListener('pagehide', save);
   paintMode();
 
@@ -288,14 +288,14 @@ function mountPlayer() {
 }
 
 /* ---------- 5. 一言 ---------- */
-const FALLBACK = ['慢慢来，比较快。 🌷','愿你的每个小想法都有地方安放。 ✨','今天的风也很温柔。 🫧'];
+const FALLBACK = ['愿你的每个小想法都有地方安放~ ','今天的风也很温柔~ '];
 function initHitokoto() {
   const el = $('#hitokoto'); if (!el) return;
   const put = (txt, from) => { el.innerHTML = `「${esc(txt)}」 ${from ? `<b>—— ${esc(from)}</b>` : ''}`; };
   fetch(CFG.hitokoto).then(r => r.json()).then(j => put(j.hitokoto || j.text || j.data, j.from || j.from_who || ''))
-    .catch(() => put(FALLBACK[Math.floor(Math.random() * FALLBACK.length)], '小窝留言'));
-  el.style.cursor = 'pointer'; el.title = '点一下换一句';
-  el.onclick = () => initHitokoto();   // 覆盖式绑定，路由换页后不会越叠越多
+    .catch(() => put(FALLBACK[Math.floor(Math.random() * FALLBACK.length)], '留言'));
+  el.style.cursor = 'pointer'; el.title = '点击刷新';
+  el.onclick = () => initHitokoto(); 
 }
 
 /* ---------- 6. 文章索引（自动发现 blogs/ 下所有 .md） ---------- */
@@ -420,8 +420,8 @@ async function renderHome() {
         <div class="foot">${p.tags.map(t => `<span class="chip"># ${esc(t)}</span>`).join('')}
           <span class="read">约 ${Math.max(1, Math.ceil(p.words / 300))} min →</span></div>
       </article>`).join('') : (posts.length
-        ? `<div class="empty glass">🫧 没有找到相关文章，换个词试试～</div>`
-        : `<div class="empty glass">🫧 还没读到文章～<br>请确认 <code>blogs/</code> 和里面的 <code>.md</code> 已一起 push，<br>并且仓库根目录有 <code>.nojekyll</code> 这个空文件 🌷</div>`);
+        ? `<div class="empty glass">没有找到相关文章，换个词试试～</div>`
+        : `<div class="empty glass">还没读到文章～<br>请确认 <code>blogs/</code> 和里面的 <code>.md</code> 已一起 push，<br>并且仓库根目录有 <code>.nojekyll</code> 这个空文件 </div>`);
   }
   $('#search')?.addEventListener('input', e => { q = e.target.value.trim(); draw(); });
   $('#search')?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; q = ''; draw(); } });
@@ -433,7 +433,7 @@ async function renderHome() {
 async function renderPost() {
   const host = $('#article'); if (!host) return;
   const f = new URLSearchParams(location.search).get('p') || '';
-  if (!/^blogs\/[^/]+\.md$/.test(f)) { host.innerHTML = `<div class="empty glass">文章地址不太对呀 🫧</div>`; return; }
+  if (!/^blogs\/[^/]+\.md$/.test(f)) { host.innerHTML = `<div class="empty glass">文章地址不太对呀… </div>`; return; }
   try {
     const raw = await fetchPostRaw(f);
     if (!raw) throw new Error('no markdown');
@@ -445,7 +445,7 @@ async function renderPost() {
       <div class="meta">📅 ${esc(fm.date || '')} &nbsp;·&nbsp; ${tags.map(t => `<span class="chip"># ${esc(t)}</span>`).join(' ')} &nbsp;·&nbsp; ✍️ ${plain(body).length} 字</div>
       <h1>${esc(title)}</h1><hr>
       <div class="md">${renderMD(body)}</div>`;
-  } catch (e) { host.innerHTML = `<div class="empty glass">这篇文章还在路上… 🫧</div>`; }
+  } catch (e) { host.innerHTML = `<div class="empty glass">这篇文章还在路上… </div>`; }
   mountComments();
 }
 
@@ -475,7 +475,7 @@ function mountComments() {
   }
 }
 
-/* ---------- 11. 可展开侧边栏（顶栏只留一行 + 汉堡按钮） ---------- */
+/* ---------- 11. 可展开侧边栏（顶栏 + 按钮） ---------- */
 function mountDrawer() {
   const links = [
     { ico: '🏠', txt: '首页',       href: 'index.html' },
@@ -489,9 +489,9 @@ function mountDrawer() {
     <div class="dhead">
       <button class="dclose" id="dClose" aria-label="关闭侧边栏">✕</button>
       <img class="dava" src="avatar.png" alt="avatar"
-           onerror="this.outerHTML='<div class=&quot;dava&quot; style=&quot;display:grid;place-items:center;font-size:34px&quot;>🌷</div>'">
-      <div class="dname">Hachimi-C</div>
-      <div class="dbio">🫧 一个会发光的小窝 · stay cozy</div>
+           onerror="this.outerHTML='<div class=&quot;dava&quot; style=&quot;display:grid;place-items:center;font-size:34px&quot;>😋</div>'">
+      <div class="dname">哈基丞相</div>
+      <div class="dbio">Ciallo～(∠・ω< )⌒🌟</div>
     </div>
     <nav class="dnav">
       ${links.map(l => `<a href="${l.href}"${l.out ? ' target="_blank" rel="noopener"' : ''}>
@@ -507,7 +507,7 @@ function mountDrawer() {
     const btn = $('#menuBtn');   // #view 会被替换，每次重新取
     if (btn) { btn.setAttribute('aria-expanded', String(on)); btn.textContent = on ? '✕' : '☰'; }
   };
-  // 委托到 document，汉堡按钮换页后依然生效
+  // 委托到 document，按钮换页后依然生效
   document.addEventListener('click', e => {
     if (e.target.closest('#menuBtn')) setOpen(!d.classList.contains('on'));
   });
@@ -547,7 +547,7 @@ function mountMisc() {
   }
 }
 
-/* ---------- 13. 站内无刷新路由：切页只换 #view，播放器/萌妹保持在 #persistent ---------- */
+/* ---------- 13. 站内无刷新路由：切页只换 #view，播放器/交互保持在 #persistent ---------- */
 function initView(fromNav) {
   initHitokoto();
   renderHome();
@@ -606,7 +606,7 @@ document.addEventListener('DOMContentLoaded', () => {
     while (document.body.firstChild) view.appendChild(document.body.firstChild);
     document.body.appendChild(view);
   }
-  // 常驻层：播放器、萌妹、抽屉、回到顶部都挂这里，换页不会被替换掉
+  // 常驻层：播放器、交互、抽屉、回到顶部都挂这里，换页不会被替换掉
   const p = document.createElement('div'); p.id = 'persistent';
   document.body.appendChild(p);
 
