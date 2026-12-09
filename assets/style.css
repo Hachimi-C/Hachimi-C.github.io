@@ -1,0 +1,268 @@
+/* ============ Hachimi-C · Glass Blog ============ */
+:root {
+  --bg: #f4f0fa;
+  --bg2: #eae3f7;
+  --glass: rgba(255, 255, 255, .55);
+  --glass-strong: rgba(255, 255, 255, .72);
+  --brd: rgba(255, 255, 255, .75);
+  --txt: #3a3350;
+  --sub: #7d7392;
+  --accent: #9b7bf0;
+  --accent2: #f48fc0;
+  --accent3: #6fc7e8;
+  --shadow: 0 10px 34px rgba(110, 80, 160, .16);
+  --shadow-hi: 0 18px 48px rgba(110, 80, 160, .28);
+  --chip: rgba(155, 123, 240, .12);
+}
+:root[data-theme="dark"] {
+  --bg: #0b0913;
+  --bg2: #15102a;
+  --glass: rgba(30, 25, 50, .52);
+  --glass-strong: rgba(38, 31, 62, .78);
+  --brd: rgba(190, 170, 255, .14);
+  --txt: #efe9ff;
+  --sub: #a99cc4;
+  --accent: #b79bff;
+  --accent2: #ff9fd2;
+  --accent3: #7fd8f5;
+  --shadow: 0 10px 34px rgba(0, 0, 0, .45);
+  --shadow-hi: 0 18px 52px rgba(0, 0, 0, .6);
+  --chip: rgba(183, 155, 255, .14);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  color: var(--txt);
+  background: var(--bg);
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background .5s ease, color .5s ease;
+  -webkit-font-smoothing: antialiased;
+}
+/* 背景流动光斑 */
+body::before, body::after {
+  content: ""; position: fixed; z-index: -2; border-radius: 50%;
+  filter: blur(90px); opacity: .55; pointer-events: none;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+body::before { width: 46vw; height: 46vw; top: -12vw; left: -8vw;
+  background: radial-gradient(circle, var(--accent2), transparent 70%); }
+body::after { width: 52vw; height: 52vw; bottom: -18vw; right: -10vw;
+  background: radial-gradient(circle, var(--accent3), transparent 70%);
+  animation-delay: -9s; }
+@keyframes drift { from { transform: translate3d(0,0,0) scale(1); }
+                   to   { transform: translate3d(6vw,5vh,0) scale(1.18); } }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; cursor: pointer; border: 0; color: inherit; }
+code { font-family: "SFMono-Regular", Consolas, monospace; font-size: .9em;
+  background: var(--chip); padding: 2px 6px; border-radius: 6px; }
+
+/* ---------- 磨砂玻璃基类 ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--brd);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-radius: 20px;
+}
+.glass:hover { box-shadow: var(--shadow-hi); }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- 顶栏 ---------- */
+nav.top {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--brd);
+}
+nav.top .inner { max-width: 980px; margin: auto; padding: 12px 20px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 17px; letter-spacing: .3px;
+  background: linear-gradient(100deg, var(--accent), var(--accent2), var(--accent3));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.navlinks { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.navlinks a { font-size: 13px; color: var(--sub); padding: 5px 11px; border-radius: 999px; }
+.navlinks a:hover { background: var(--chip); color: var(--txt); text-decoration: none; }
+.iconbtn {
+  width: 36px; height: 36px; border-radius: 50%; font-size: 16px;
+  background: var(--glass-strong); border: 1px solid var(--brd);
+  display: grid; place-items: center; transition: transform .25s, box-shadow .25s;
+}
+.iconbtn:hover { transform: rotate(18deg) scale(1.08); box-shadow: var(--shadow-hi); }
+
+/* ---------- Hero ---------- */
+header.hero { text-align: center; padding: 72px 20px 34px; position: relative; }
+.hero .halo { position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at 50% 20%, var(--chip), transparent 62%); }
+.hero .ava { width: 118px; height: 118px; border-radius: 50%; object-fit: cover;
+  border: 4px solid var(--glass-strong); box-shadow: var(--shadow-hi); background: var(--glass); }
+.hero h1 { font-size: clamp(26px, 5vw, 40px); margin: 18px 0 4px; font-weight: 850;
+  background: linear-gradient(100deg, var(--accent), var(--accent2) 55%, var(--accent3));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .tagline { color: var(--sub); font-size: 14px; }
+.hero .badges { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.hero .badges span { font-size: 12px; padding: 4px 12px; border-radius: 999px;
+  background: var(--glass-strong); border: 1px solid var(--brd); color: var(--sub); }
+
+/* 一言 */
+#hitokoto { margin: 18px auto 0; max-width: 620px; font-size: 14px; color: var(--sub);
+  padding: 12px 18px; font-style: italic; }
+#hitokoto b { color: var(--accent); font-style: normal; }
+
+/* ---------- 统计区 ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 26px 0; }
+.stat { padding: 16px 12px; text-align: center; transition: transform .25s; }
+.stat:hover { transform: translateY(-5px); }
+.stat .num { font-size: 25px; font-weight: 850;
+  background: linear-gradient(120deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat .lab { font-size: 12px; color: var(--sub); letter-spacing: .5px; }
+
+/* ---------- 搜索 / 标签 ---------- */
+.toolbar { padding: 16px 18px; margin-bottom: 18px; }
+.searchbox { display: flex; align-items: center; gap: 10px;
+  background: var(--glass-strong); border: 1px solid var(--brd);
+  border-radius: 999px; padding: 9px 16px; }
+.searchbox input { flex: 1; background: transparent; border: 0; outline: 0;
+  color: var(--txt); font-size: 14px; }
+.searchbox input::placeholder { color: var(--sub); }
+.tagcloud { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+.tag { font-size: 12px; padding: 4px 11px; border-radius: 999px;
+  background: var(--chip); border: 1px solid var(--brd); color: var(--sub); transition: .2s; }
+.tag:hover, .tag.on { color: #fff; background: linear-gradient(100deg, var(--accent), var(--accent2)); transform: translateY(-2px); }
+
+.sec-title { font-size: 19px; font-weight: 800; margin: 30px 0 14px;
+  display: flex; align-items: center; gap: 9px; }
+.sec-title small { font-size: 12px; font-weight: 400; color: var(--sub); }
+
+/* ---------- 文章卡片 ---------- */
+.postlist { display: grid; gap: 14px; }
+.post { padding: 20px 22px; position: relative; overflow: hidden; transition: transform .3s, box-shadow .3s; }
+.post::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: linear-gradient(var(--accent), var(--accent2)); opacity: 0; transition: .3s; }
+.post:hover { transform: translateY(-5px); box-shadow: var(--shadow-hi); }
+.post:hover::before { opacity: 1; }
+.post .meta { font-size: 12px; color: var(--sub); display: flex; gap: 10px; flex-wrap: wrap; }
+.post h3 { font-size: 18px; margin: 6px 0 6px; }
+.post h3 a { color: var(--txt); }
+.post h3 a:hover { color: var(--accent); text-decoration: none; }
+.post .sum { font-size: 14px; color: var(--sub); }
+.post .foot { margin-top: 10px; display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.post .chip { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--chip); color: var(--accent); }
+.post .read { margin-left: auto; font-size: 12px; color: var(--sub); }
+mark { background: linear-gradient(transparent 55%, var(--accent2) 55%); color: inherit; border-radius: 3px; }
+.empty { padding: 40px; text-align: center; color: var(--sub); }
+
+/* ---------- 文章正文 ---------- */
+.article { padding: 30px clamp(18px, 4vw, 42px); margin: 26px 0; }
+.article h1 { font-size: 28px; margin-bottom: 8px; }
+.article .meta { color: var(--sub); font-size: 13px; margin-bottom: 22px; }
+.md h1,.md h2,.md h3 { margin: 26px 0 10px; line-height: 1.4; }
+.md h1 { font-size: 26px; } .md h2 { font-size: 21px; } .md h3 { font-size: 17px; }
+.md p { margin: 12px 0; }
+.md ul,.md ol { margin: 12px 0 12px 24px; }
+.md li { margin: 5px 0; }
+.md blockquote { border-left: 4px solid var(--accent); background: var(--chip);
+  padding: 10px 16px; border-radius: 0 12px 12px 0; margin: 14px 0; color: var(--sub); }
+.md pre { background: rgba(20,16,35,.85); color: #e9e2ff; padding: 16px; border-radius: 14px;
+  overflow-x: auto; margin: 16px 0; font-size: 13px; line-height: 1.6; }
+.md pre code { background: transparent; padding: 0; color: inherit; }
+.md img { max-width: 100%; border-radius: 14px; }
+.md hr { border: 0; border-top: 1px dashed var(--brd); margin: 24px 0; }
+.md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+.md th,.md td { border: 1px solid var(--brd); padding: 8px 10px; }
+.back { display: inline-block; margin: 8px 0 20px; font-size: 13px; }
+
+/* ---------- 评论 ---------- */
+.comments { padding: 24px; margin-bottom: 30px; }
+.comments h2 { font-size: 18px; margin-bottom: 6px; }
+.comments p.hint { font-size: 12px; color: var(--sub); margin-bottom: 12px; }
+
+footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); font-size: 13px; }
+
+/* ---------- 音乐播放器 ---------- */
+#player { position: fixed; left: 18px; bottom: 18px; z-index: 70; width: 262px;
+  padding: 12px; display: flex; gap: 11px; align-items: center; transition: transform .4s, opacity .4s; }
+#player.mini { transform: translateX(calc(-100% + 46px)); opacity: .85; }
+#player .cover { width: 46px; height: 46px; border-radius: 12px; flex: none; object-fit: cover;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: var(--shadow); }
+#player.playing .cover { animation: spin 7s linear infinite; border-radius: 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#player .info { flex: 1; min-width: 0; }
+#player .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#player .a { font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#player .bar { height: 3px; background: var(--chip); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+#player .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,var(--accent),var(--accent2)); }
+#player .ctrl { display: flex; gap: 4px; }
+#player .ctrl button { width: 26px; height: 26px; border-radius: 50%; font-size: 11px;
+  background: var(--chip); display: grid; place-items: center; }
+#player .ctrl button:hover { background: var(--accent); color: #fff; }
+#player .fold { position: absolute; right: -11px; top: -11px; width: 24px; height: 24px;
+  border-radius: 50%; font-size: 11px; background: var(--glass-strong); border: 1px solid var(--brd); }
+
+/* ---------- 二次元萌妹 ---------- */
+#waifu { position: fixed; right: 16px; bottom: 12px; z-index: 75;
+  width: 132px; text-align: center; user-select: none; }
+#waifu .girl { width: 132px; height: 168px; filter: drop-shadow(0 10px 18px rgba(120,80,170,.35));
+  animation: bob 3.4s ease-in-out infinite; cursor: pointer; transform-origin: 50% 90%; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+#waifu .girl:hover { animation: bob 1s ease-in-out infinite; }
+/* 自定义 GIF / PNG 立绘 */
+#waifu img.girl { object-fit: contain; object-position: bottom center; }
+/* 点击动作：换 GIF 的同时给一层 CSS 反馈；没传动作图时也能动 */
+#waifu[data-act="poke"]  .girl { animation: wPoke .45s ease; }
+#waifu[data-act="blink"] .girl { animation: wBlink .55s ease; }
+#waifu[data-act="shy"]   .girl { animation: wShy .9s ease; filter: drop-shadow(0 10px 18px rgba(244,143,192,.55)) saturate(1.15); }
+#waifu[data-act="happy"] .girl { animation: wHappy .7s ease; }
+@keyframes wPoke  { 0%,100% { transform: scale(1) rotate(0); } 40% { transform: scale(.94) rotate(-4deg); } }
+@keyframes wBlink { 0%,100% { transform: scaleY(1); } 45% { transform: scaleY(.86) translateY(3px); } }
+@keyframes wShy   { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg) translateX(-4px); }
+                    50% { transform: rotate(6deg) translateX(4px); } 80% { transform: rotate(-3deg); } }
+@keyframes wHappy { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.05); }
+                    70% { transform: translateY(-3px) scale(.98); } }
+#waifu[data-act="shy"] .bubble::before { content: "🫣 "; }
+#waifu .bubble { position: absolute; bottom: 158px; right: 8px; max-width: 190px; width: max-content;
+  padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 4px 14px;
+  background: var(--glass-strong); border: 1px solid var(--brd); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  opacity: 0; transform: translateY(6px) scale(.94); transition: .28s; pointer-events: none; }
+#waifu .bubble.show { opacity: 1; transform: none; }
+#waifu .tools { display: flex; gap: 5px; justify-content: center; margin-top: -4px; opacity: 0; transition: .25s; }
+#waifu:hover .tools { opacity: 1; }
+#waifu .tools button { font-size: 10px; padding: 3px 8px; border-radius: 999px;
+  background: var(--glass-strong); border: 1px solid var(--brd); }
+#waifu .tools button:hover { background: var(--accent); color: #fff; }
+#waifu.hidden { transform: translateY(220px); opacity: 0; pointer-events: none; transition: .5s; }
+#waifuShow { position: fixed; right: 16px; bottom: 14px; z-index: 74; display: none;
+  padding: 8px 12px; border-radius: 999px; font-size: 12px; }
+
+/* ---------- 点击特效 ---------- */
+.clickfx { position: fixed; z-index: 999; pointer-events: none; font-size: 18px;
+  animation: fxup .9s ease-out forwards; text-shadow: 0 2px 10px rgba(255,255,255,.7); }
+@keyframes fxup { 0% { opacity: 1; transform: translate(-50%,-50%) scale(.6) rotate(0); }
+                  100% { opacity: 0; transform: translate(-50%,-160%) scale(1.5) rotate(28deg); } }
+.ripple { position: fixed; z-index: 998; pointer-events: none; width: 12px; height: 12px;
+  border-radius: 50%; border: 2px solid var(--accent2); animation: rp .6s ease-out forwards; }
+@keyframes rp { to { transform: translate(-50%,-50%) scale(7); opacity: 0; } }
+
+/* ---------- 回到顶部 ---------- */
+#totop { position: fixed; right: 18px; bottom: 196px; z-index: 65; opacity: 0;
+  transition: .3s; pointer-events: none; }
+#totop.show { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 640px) {
+  header.hero { padding-top: 46px; }
+  #waifu { width: 100px; } #waifu .girl { width: 100px; height: 130px; }
+  #waifu .bubble { bottom: 124px; max-width: 150px; font-size: 11px; }
+  #player { width: 220px; left: 10px; bottom: 10px; }
+  #totop { bottom: 160px; }
+  .article { padding: 22px 18px; }
+}
