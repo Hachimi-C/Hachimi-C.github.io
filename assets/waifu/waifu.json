@@ -11,13 +11,13 @@
       "name": "happy",
       "img": "assets/waifu/happy.gif",
       "duration": 2200,
-      "lines": ["你干嘛～哎呦~ ", "哈哈！好开心！ ", "呀，今天运气真好~ "]
+      "lines": ["你干嘛～哎呦~ ", "哈哈！好开心！", "呀，今天运气真好~ "]
     },
     {
       "name": "wave",
       "img": "assets/waifu/wave.gif",
       "duration": 2200,
-      "lines": ["嗨～欢迎来玩！ ", "你来啦！今天过得怎么样？ ", "哈喽哈喽～ "]
+      "lines": ["嗨～欢迎来玩！", "你来啦！今天过得怎么样？", "哈喽哈喽～ "]
     },
     {
       "name": "shy",
