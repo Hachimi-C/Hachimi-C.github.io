@@ -16,13 +16,8 @@ document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(d?'dark':'li
 
 <nav class="top">
   <div class="inner">
+    <button class="iconbtn" id="menuBtn" title="打开侧边栏" aria-label="打开侧边栏" aria-expanded="false">☰</button>
     <span class="brand">🌷 Hachimi-C</span>
-    <div class="navlinks">
-      <a href="index.html">🏠 首页</a>
-      <a href="#posts">📖 文章</a>
-      <a href="#stats">📊 统计</a>
-      <a href="https://github.com/Hachimi-C" target="_blank" rel="noopener">🐙 GitHub</a>
-    </div>
     <button class="iconbtn" id="themeBtn" title="切换主题">🌗</button>
   </div>
 </nav>
@@ -51,7 +46,7 @@ document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(d?'dark':'li
     <div class="stat glass"><div class="num" id="busuanzi_value_site_uv">·</div><div class="lab">🐾 访客</div></div>
   </section>
 
-  <section class="toolbar glass">
+  <section class="toolbar glass" id="searchbar">
     <div class="searchbox">
       <span>🔍</span>
       <input id="search" type="search" placeholder="搜标题、标签或正文… （Esc 清空）" autocomplete="off">
