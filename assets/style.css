@@ -216,7 +216,23 @@ mark { background: linear-gradient(transparent 55%, var(--accent2) 55%); color: 
 .md hr { border: 0; border-top: 1px dashed var(--brd); margin: 24px 0; }
 .md table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
 .md th,.md td { border: 1px solid var(--brd); padding: 8px 10px; }
+.md p, .md li, .md blockquote { overflow-wrap: anywhere; }
 .back { display: inline-block; margin: 8px 0 20px; font-size: 13px; }
+
+/* ---------- 数学公式（KaTeX） ---------- */
+/* CDN 全挂时的兜底：公式源码用等宽字体 + 可横滑，不再撑破屏幕 */
+.hb-math { max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  margin: 1.1em 0; padding: 6px 2px; }
+.hb-math:not(.math-done) { font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12.5px; color: var(--sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+.md .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden;
+  margin: 1em 0; padding: 6px 2px; text-align: center; }
+.md .katex-display > .katex { white-space: nowrap; }
+.md .katex { font-size: 1.04em; }
+.katex-error { color: var(--accent2) !important; font-size: .88em; }
+.hb-math::-webkit-scrollbar, .md .katex-display::-webkit-scrollbar { height: 5px; }
+.hb-math::-webkit-scrollbar-thumb, .md .katex-display::-webkit-scrollbar-thumb {
+  background: var(--accent); border-radius: 5px; }
 
 /* ---------- 评论 ---------- */
 .comments { padding: 24px; margin-bottom: 30px; }

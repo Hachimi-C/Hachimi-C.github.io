@@ -477,9 +477,26 @@ async function loadPosts() {
   return posts.filter(Boolean).sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/* ---------- 7. Markdown 渲染（marked + 离线兜底） ---------- */
-function renderMD(src) {
-  if (window.marked) return marked.parse(src);
+/* ---------- 7. Markdown 渲染（marked + 离线兜底 + 数学公式保护） ---------- */
+/* 先把 $$...$$ / $...$ 抽成占位符，等 marked 跑完再原样塞回去。
+   否则 `_` `*` `&` 会被当成 Markdown 强调符号，公式会被插进 <em> 里彻底毁掉。
+   ``` 代码块里的 $ 不参与保护。 */
+function protectMath(src) {
+  const store = [];
+  const hold = s => 'HBMATH' + (store.push(s) - 1) + 'TOKEN';
+  const scan = seg => seg
+    .replace(/\$\$([\s\S]+?)\$\$/g, m => '\n\n' + hold(m) + '\n\n')
+    .replace(/(^|[^\\$])\$([^$\n]+?)\$(?!\$)/g, (m, pre, inner) => pre + hold('$' + inner + '$'));
+  // 奇数段是 ``` 代码块，原样保留
+  return { out: src.split(/(```[\s\S]*?```)/g).map((p, i) => i % 2 ? p : scan(p)).join(''), store };
+}
+function restoreMath(html, store) {
+  const put = s => esc(s || '');   // 转义后插入 DOM，textContent 会还原成公式原文给 KaTeX
+  return html
+    .replace(/<p>\s*HBMATH(\d+)TOKEN\s*<\/p>/g, (m, i) => `<div class="hb-math">${put(store[+i])}</div>`)
+    .replace(/HBMATH(\d+)TOKEN/g, (m, i) => put(store[+i] || m));
+}
+function offlineMD(src) {
   const e = esc(src);
   return e.split(/\n{2,}/).map(b => {
     if (/^#{1,3}\s/.test(b)) { const n = (b.match(/^#+/) || [''])[0].length; return `<h${n}>${b.replace(/^#+\s/,'')}</h${n}>`; }
@@ -488,6 +505,69 @@ function renderMD(src) {
     if (/^[-*]\s/m.test(b)) return `<ul>${b.replace(/^[-*]\s?/gm, m => '<li>').replace(/<\/li>(?![\s\S]*<li>)/,'</li>')}</ul>`;
     return `<p>${b.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\[(.+?)\]\((.+?)\)/g,'<a href="$2">$1</a>').replace(/\n/g,'<br>')}</p>`;
   }).join('');
+}
+function renderMD(src) {
+  const { out, store } = protectMath(src);
+  return restoreMath(window.marked ? marked.parse(out) : offlineMD(out), store);
+}
+
+/* ---------- 7.5 KaTeX：把 $$...$$ / $...$ 渲染成真正的公式 ---------- */
+const KATEX_CDN = [
+  { css: 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+    js : 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
+    ar : 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js' },
+  { css: 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css',
+    js : 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js',
+    ar : 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js' }
+];
+let mathPromise = null;
+function loadOneScript(urls) {
+  return new Promise(res => {
+    let i = 0;
+    const tryNext = () => {
+      if (i >= urls.length) return res(false);
+      const s = document.createElement('script');
+      s.src = urls[i++]; s.async = true;
+      s.onload = () => res(true);
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+}
+function loadMath() {
+  if (mathPromise) return mathPromise;
+  mathPromise = (async () => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = KATEX_CDN[0].css;
+    l.onerror = () => { const b = document.createElement('link');
+      b.rel = 'stylesheet'; b.href = KATEX_CDN[1].css; document.head.appendChild(b); };
+    document.head.appendChild(l);
+    const ok = await loadOneScript(KATEX_CDN.map(c => c.js));
+    if (!ok) return false;
+    return loadOneScript(KATEX_CDN.map(c => c.ar));
+  })();
+  return mathPromise;
+}
+async function renderMath(root) {
+  const ok = await loadMath();
+  if (!ok || !window.renderMathInElement || !root) return;
+  try {
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '$',  right: '$',  display: false },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option'],
+      throwOnError: false,   // 个别公式写错只标红，不会整页崩
+      errorColor: '#ff8fab',
+      strict: false,
+      trust: false
+    });
+    $$('.hb-math', root).forEach(n => n.classList.add('math-done'));
+  } catch (e) {}
 }
 
 /* ---------- 8. 首页 ---------- */
@@ -530,6 +610,7 @@ async function renderHome() {
       </article>`).join('') : (posts.length
         ? `<div class="empty glass">没有找到相关文章，换个词试试～</div>`
         : `<div class="empty glass">还没读到文章～<br>请确认 <code>blogs/</code> 和里面的 <code>.md</code> 已一起 push，<br>并且仓库根目录有 <code>.nojekyll</code> 这个空文件 </div>`);
+    renderMath(box);   // 摘要里若带公式也一并渲染
   }
   $('#search')?.addEventListener('input', e => { q = e.target.value.trim(); draw(); });
   $('#search')?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; q = ''; draw(); } });
@@ -553,6 +634,7 @@ async function renderPost() {
       <div class="meta">📅 ${esc(fm.date || '')} &nbsp;·&nbsp; ${tags.map(t => `<span class="chip"># ${esc(t)}</span>`).join(' ')} &nbsp;·&nbsp; ✍️ ${plain(body).length} 字</div>
       <h1>${esc(title)}</h1><hr>
       <div class="md">${renderMD(body)}</div>`;
+    renderMath(host);   // 把 $$...$$ / $...$ 变成真正的公式
   } catch (e) { host.innerHTML = `<div class="empty glass">这篇文章还在路上… </div>`; }
   mountComments();
 }
