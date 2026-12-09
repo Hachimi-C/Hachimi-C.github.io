@@ -5,4 +5,25 @@
     "src": "music/demo.mp3",
     "cover": "music/demo.jpg"
   }
+  
+  {
+    "title": "海屿你",
+    "artist": "马也_Crabbit",
+    "src": "music/demo1.mp3",
+    "cover": "music/demo1.jpg"
+  }
+  
+  {
+    "title": "青衣",
+    "artist": "尘ah.",
+    "src": "music/demo2.mp3",
+    "cover": "music/demo2.jpg"
+  } 
+  
+  {
+    "title": "牵丝戏",
+    "artist": "银临/Aki阿杰",
+    "src": "music/demo3.mp3",
+    "cover": "music/demo3.jpg"
+  }
 ]
