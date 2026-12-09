@@ -13,6 +13,8 @@
   --shadow: 0 10px 34px rgba(110, 80, 160, .16);
   --shadow-hi: 0 18px 48px rgba(110, 80, 160, .28);
   --chip: rgba(155, 123, 240, .12);
+  /* 看板娘整体抬高多少：要大于播放器高度 + 折叠按钮，才不会压到左下角按钮 */
+  --l2d-lift: 104px;
 }
 :root[data-theme="dark"] {
   --bg: #0b0913;
@@ -270,7 +272,7 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 #player .cover { cursor: pointer; }
 
 /* 播放列表浮层 */
-#plist { position: fixed; left: 18px; bottom: 90px; z-index: 71; width: 300px;
+#plist { position: fixed; left: 18px; bottom: 90px; z-index: 85; width: 300px;
   max-height: min(52vh, 420px); overflow-y: auto; padding: 12px; display: none; }
 #plist.on { display: block; }
 #plist h4 { font-size: 13px; margin: 2px 6px 10px; display: flex; align-items: baseline; gap: 8px; }
@@ -284,17 +286,18 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 #plist .row .nm em { display: block; font-size: 10px; font-style: normal; opacity: .65; }
 #plist .emptyrow { padding: 16px 10px; font-size: 12px; color: var(--sub); line-height: 1.8; }
 
-/* ---------- 看板娘：Live2D Widget · Shizuku（贴右下角） ---------- */
-/* widget 自带 z-index:99999 会盖住侧栏/播放器，这里压回同一层级 */
+/* ---------- 看板娘：Live2D Widget · Shizuku（右下角，抬高避开播放器） ---------- */
+/* widget 自带 z-index:99999 会盖住侧栏/播放器，这里压回同一层级；
+   bottom 抬高 --l2d-lift，模型底边落在播放器上方，按钮不再被遮 */
 #live2d-widget.live2d-widget-container {
   z-index: 75 !important;
-  bottom: 0 !important;
+  bottom: var(--l2d-lift) !important;
   transform-origin: bottom right;
 }
 #live2dcanvas { display: block; }
 
-/* 磨砂气泡：浮在人物头顶上方，不压立绘、不挡点击 */
-#wbubble { position: fixed; right: 8px; bottom: 310px; z-index: 80;
+/* 磨砂气泡：跟着模型一起抬，始终浮在头顶正上方 */
+#wbubble { position: fixed; right: 8px; bottom: calc(var(--l2d-lift) + 310px); z-index: 80;
   max-width: 200px; width: max-content;
   padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 5px 14px;
   background: var(--glass-strong); border: 1px solid var(--brd); box-shadow: var(--shadow);
@@ -313,23 +316,26 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   border-radius: 50%; border: 2px solid var(--accent2); animation: rp .6s ease-out forwards; }
 @keyframes rp { to { transform: translate(-50%,-50%) scale(7); opacity: 0; } }
 
-/* ---------- 回到顶部 ---------- */
-#totop { position: fixed; right: 18px; bottom: 196px; z-index: 80; opacity: 0;
+/* ---------- 回到顶部（挪到左侧，避开抬高后的看板娘与气泡） ---------- */
+#totop { position: fixed; left: 18px; right: auto;
+  bottom: calc(var(--l2d-lift) + 96px); z-index: 80; opacity: 0;
   transition: .3s; pointer-events: none; }
 #totop.show { opacity: 1; pointer-events: auto; }
 
 @media (max-width: 640px) {
+  :root { --l2d-lift: 100px; }  /* 留出播放器顶部折叠按钮突出的 11px 余量 */
   header.hero { padding-top: 46px; }
   nav.top .inner { padding: 7px 10px; gap: 8px; min-height: 46px; }
   .brand { font-size: 14px; }
   #drawer { width: min(272px, 84vw); }
   #live2d-widget.live2d-widget-container { transform: scale(.62); }
-  #wbubble { bottom: 200px; right: 6px; max-width: 160px; font-size: 11px; padding: 8px 11px; }
+  #wbubble { bottom: calc(var(--l2d-lift) + 200px); right: 6px;
+    max-width: 160px; font-size: 11px; padding: 8px 11px; }
   #player { width: min(330px, calc(100vw - 20px)); left: 10px; bottom: 10px; padding: 10px; gap: 9px; }
   #player .cover { width: 42px; height: 42px; }
   #player .ctrl { gap: 2px; }
   #player .ctrl button { width: 23px; height: 23px; font-size: 10px; }
-  #plist { left: 10px; bottom: 84px; width: min(300px, calc(100vw - 20px)); }
-  #totop { bottom: 152px; }
+  #plist { left: 10px; bottom: 84px; width: min(286px, calc(100vw - 20px)); }
+  #totop { left: 12px; bottom: calc(var(--l2d-lift) + 96px); }
   .article { padding: 22px 18px; }
 }
