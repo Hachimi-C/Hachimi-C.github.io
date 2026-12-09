@@ -170,7 +170,59 @@ function mountWaifu() {
   })();
 }
 
+
 /* ---------- 4. 音乐播放器（常驻，不随 #view 替换，切页不断歌） ---------- */
+const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|wav|flac|webm|opus)$/i;
+const prettyName = n => String(n).replace(AUDIO_EXT, '')
+  .replace(/^\d+[\s._-]+/, '').replace(/[_-]+/g, ' ').trim() || String(n);
+const normSrc = s => String(s || '').replace(/^\.\//, '').replace(/^\/+/, '').toLowerCase();
+
+/* 歌单三通道合并（按优先级）：
+   ① music.json 手写（可指定歌名/歌手/封面）
+   ② music/manifest.json 可选清单（私有仓库或断网时用）
+   ③ GitHub API 自动扫描 music/ 目录 —— 只把 mp3 丢进去也能进歌单 🌷
+   三者按 src 去重；手写条目优先，自动条目的歌名由文件名生成。 */
+async function loadPlaylist() {
+  const out = [];
+  const push = x => { if (x && x.src && !out.some(o => normSrc(o.src) === normSrc(x.src))) out.push(x); };
+  try {
+    const r = await fetch('music.json');
+    if (r.ok) {
+      const j = await r.json();
+      const arr = Array.isArray(j) ? j : (j.list || j.songs || j.tracks || []);
+      arr.forEach(x => push({ title: x.title || prettyName(String(x.src).split('/').pop()),
+        artist: x.artist || 'Hachimi-C', src: x.src, cover: x.cover || '' }));
+    }
+  } catch (e) {}
+  try {
+    const r = await fetch('music/manifest.json');
+    if (r.ok) {
+      const j = await r.json();
+      (Array.isArray(j) ? j : (j.files || [])).forEach(f => {
+        const src = typeof f === 'string' ? f : f.src; if (!src) return;
+        const path = src.startsWith('music/') ? src : 'music/' + src;
+        push({ title: (typeof f === 'object' && f.title) || prettyName(path.split('/').pop()),
+          artist: (typeof f === 'object' && f.artist) || 'Hachimi-C',
+          src: path, cover: (typeof f === 'object' && f.cover) || '' });
+      });
+    }
+  } catch (e) {}
+  try {
+    const r = await Promise.race([
+      fetch(`https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/music`),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3500))
+    ]);
+    if (r.ok) (await r.json()).forEach(f => {
+      if (!f.name || !AUDIO_EXT.test(f.name)) return;
+      push({ title: prettyName(f.name), artist: 'Hachimi-C', src: 'music/' + f.name, cover: '' });
+    });
+  } catch (e) {}
+  // 有其他真歌时，丢掉模板里的「示例 · 把这里换成你的歌」占位
+  if (out.length > 1)
+    return out.filter(x => !(/demo\.mp3$/i.test(x.src) && /示例/.test(x.title)));
+  return out;
+}
+
 const MODES = [
   { id: 'order',   ico: '🔁', label: '顺序播放' },
   { id: 'loop',    ico: '🔂', label: '单曲循环' },
@@ -178,15 +230,17 @@ const MODES = [
 ];
 function mountPlayer() {
   document.getElementById('persistent').insertAdjacentHTML('beforeend', `
+  <div class="glass" id="plist" aria-label="播放列表"></div>
   <div class="glass" id="player">
     <button class="fold" id="pFold" title="收起/展开">◀</button>
-    <div class="cover" id="pCover"></div>
+    <div class="cover" id="pCover" title="点开播放列表"></div>
     <div class="info">
       <div class="t" id="pTitle"><span>♪ 小窝 BGM</span></div>
-      <div class="a" id="pArtist"><span>读取 music.json…</span></div>
+      <div class="a" id="pArtist"><span>读取歌单…</span></div>
       <div class="bar"><i id="pBar"></i></div>
     </div>
     <div class="ctrl">
+      <button id="pList" title="播放列表">☰</button>
       <button id="pMode" title="播放模式">🔁</button>
       <button id="pPrev" title="上一首">⏮</button>
       <button id="pPlay" title="播放/暂停">▶</button>
@@ -217,8 +271,24 @@ function mountPlayer() {
     }, 60);
   };
   const setInfo = (t, a, cover) => {
-    setLine('#pTitle', t); setLine('#pArtist', a);
-    $('#pCover').style.background = cover ? `url("${cover}") center/cover` : 'linear-gradient(135deg,var(--accent),var(--accent2))';
+    setLine('#pTitle', t);
+    setLine('#pArtist', list.length ? `${a} · ${cur + 1}/${list.length}` : a);
+    $('#pCover').style.background = cover ? `url("${cover}") center/cover`
+      : 'linear-gradient(135deg,var(--accent),var(--accent2))';
+  };
+  // 可点选的播放列表：一眼看清到底加载了几首、当前第几首
+  const paintList = () => {
+    const box = $('#plist'); if (!box) return;
+    box.innerHTML = `<h4>🎵 播放列表 <small>共 ${list.length} 首 · 点歌名即切</small></h4>` +
+      (list.length ? list.map((s, i) => `
+        <div class="row${i === cur ? ' cur' : ''}" data-i="${i}">
+          <span class="n">${i === cur ? '▶' : String(i + 1).padStart(2, '0')}</span>
+          <span class="nm">${esc(s.title)}<em>${esc(s.artist || '')}</em></span>
+        </div>`).join('')
+        : `<div class="emptyrow">🫧 还没读到歌～<br>把 mp3 放进 <b>music/</b> 并 push，<br>或在 <b>music.json</b> 里每首写一行。</div>`);
+    $$('#plist .row[data-i]').forEach(r => r.addEventListener('click', () => {
+      cur = +r.dataset.i; play(); box.classList.remove('on');
+    }));
   };
   const nextIndex = dir => {
     if (!list.length) return 0;
@@ -231,21 +301,44 @@ function mountPlayer() {
   const save = () => { try {
     localStorage.setItem(KEY, JSON.stringify({ i: cur, t: audio.currentTime || 0, playing: !audio.paused }));
   } catch (e) {} };
-  const play = (seek) => { if (!list.length) return;
+  const play = (seek, force) => {
+    if (!list.length) return;
     const it = list[cur];
-    if (audio.src !== new URL(it.src, location.href).href) audio.src = it.src;
+    const want = new URL(it.src, location.href).href;
+    // 切歌时先 pause + load，避免「play() 被新 load 中断」导致看起来切不动
+    if (audio.src !== want || force) {
+      audio.pause();
+      audio.src = it.src;
+      audio.load();
+    }
     setInfo(it.title, it.artist || 'Hachimi-C', it.cover);
+    paintList();
     if (typeof seek === 'number' && seek > 0) {
-      const go = () => { try { audio.currentTime = seek; } catch (e) {} audio.removeEventListener('loadedmetadata', go); };
+      const go = () => { try { audio.currentTime = seek; } catch (e) {}
+        audio.removeEventListener('loadedmetadata', go); };
       audio.addEventListener('loadedmetadata', go);
     }
-    audio.play().then(() => { $('#pPlay').textContent = '⏸'; $('#player').classList.add('playing'); })
-      .catch(() => { setLine('#pArtist', '点 ▶ 继续播放'); $('#pPlay').textContent = '▶'; });
+    const p = audio.play();
+    if (p && p.catch) p.catch(err => {
+      if (err && err.name === 'AbortError') {   // 被新加载打断：等能播了自动重试
+        audio.addEventListener('canplay', () => audio.play().catch(() => {}), { once: true });
+      } else {
+        setLine('#pArtist', '点 ▶ 继续播放'); $('#pPlay').textContent = '▶';
+      }
+    });
     save();
   };
   const toggle = () => { if (!list.length) return;
-    if (audio.paused) { audio.src ? audio.play().catch(() => play()) : play(); } else audio.pause(); };
+    if (audio.paused) { audio.src ? audio.play().catch(() => play(0, true)) : play(); }
+    else audio.pause(); };
 
+  const openList = () => { paintList(); $('#plist').classList.toggle('on'); };
+  $('#pList').addEventListener('click', openList);
+  $('#pCover').addEventListener('click', openList);
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#plist') && !e.target.closest('#pList') && !e.target.closest('#pCover'))
+      $('#plist')?.classList.remove('on');
+  });
   $('#pPlay').addEventListener('click', toggle);
   $('#pNext').addEventListener('click', () => { cur = nextIndex(1); play(); });
   $('#pPrev').addEventListener('click', () => { cur = nextIndex(-1); play(); });
@@ -253,8 +346,6 @@ function mountPlayer() {
     mode = MODES[(MODES.findIndex(m => m.id === mode) + 1) % MODES.length].id;
     try { localStorage.setItem(KEY + '-mode', mode); } catch (e) {}
     paintMode();
-    const m = MODES.find(x => x.id === mode);
-    const a = $('#pArtist'); a.title = m.label; // 轻量提示，不打断播放
     $('#pMode').animate?.([{ transform: 'scale(.7) rotate(-30deg)' },
       { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], 320);
   });
@@ -266,25 +357,42 @@ function mountPlayer() {
     if (mode === 'loop') { audio.currentTime = 0; audio.play().catch(() => {}); }
     else { cur = nextIndex(1); play(); }
   });
+  // 某一首路径写错 / 没上传时，明确报出来并自动跳到下一首，不卡死
+  audio.addEventListener('error', () => {
+    const it = list[cur];
+    setLine('#pArtist', `⚠ 加载失败：${it ? it.src : '?'}（查文件名大小写 / 是否 push）`);
+    $('#pPlay').textContent = '▶'; $('#player').classList.remove('playing');
+    if (list.length > 1) setTimeout(() => {
+      if (audio.error) { cur = nextIndex(1); play(); }
+    }, 1200);
+  });
   let tick = 0;
   audio.addEventListener('timeupdate', () => {
     if (audio.duration) $('#pBar').style.width = (audio.currentTime / audio.duration * 100) + '%';
     if (++tick % 8 === 0) save();
   });
-  // 刷新页面时恢复上次进度
+  // 真·刷新页面时恢复上次进度（站内切页不会走到这里，歌一直在响）
   window.addEventListener('pagehide', save);
   paintMode();
 
-  fetch('music.json').then(r => r.json()).then(j => {
-    list = (Array.isArray(j) ? j : j.list || []).filter(x => x && x.src);
-    if (!list.length) { setInfo('♪ 还没有歌', '把 mp3 放进 music/ 并填 music.json', ''); return; }
+  loadPlaylist().then(pl => {
+    list = pl;
+    if (!list.length) {
+      setInfo('♪ 还没有歌', '把 mp3 放进 music/ 或填 music.json', '');
+      paintList(); return;
+    }
     let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (st && Number.isInteger(st.i) && st.i >= 0 && st.i < list.length) { cur = st.i; restored = true; }
     const it = list[cur];
     setInfo(it.title, it.artist || '点 ▶ 开始', it.cover);
+    paintList();
     if (restored && st && st.playing) play(st.t || 0);      // 真刷新也尽量接着响
-    else if (restored && st && st.t > 0) setLine('#pArtist', (it.artist || 'Hachimi-C') + ' · 点 ▶ 接着听');
-  }).catch(() => setInfo('♪ 小窝 BGM', 'music.json 未找到（本地请用 http.server）', ''));
+    else if (restored && st && st.t > 0)
+      setLine('#pArtist', (it.artist || 'Hachimi-C') + ` · ${cur + 1}/${list.length} · 点 ▶ 接着听`);
+  }).catch(() => {
+    setInfo('♪ 小窝 BGM', '歌单读取失败（本地请用 http.server）', '');
+    paintList();
+  });
 }
 
 /* ---------- 5. 一言 ---------- */

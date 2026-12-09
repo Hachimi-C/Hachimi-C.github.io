@@ -244,13 +244,29 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
                 85%, 100% { transform: translateX(calc(-1 * var(--shift, 0px))); } }
 #player .bar { height: 3px; background: var(--chip); border-radius: 3px; margin-top: 6px; overflow: hidden; }
 #player .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,var(--accent),var(--accent2)); }
-#player .ctrl { display: flex; gap: 4px; flex: none; }
-#player .ctrl button { width: 26px; height: 26px; border-radius: 50%; font-size: 11px;
+#player .ctrl { display: flex; gap: 3px; flex: none; }
+#player .ctrl button { width: 25px; height: 25px; border-radius: 50%; font-size: 11px;
   background: var(--chip); display: grid; place-items: center; transition: .2s; }
 #player .ctrl button:hover { background: var(--accent); color: #fff; }
 #player .ctrl button.on { background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #fff; }
 #player .fold { position: absolute; right: -11px; top: -11px; width: 24px; height: 24px;
   border-radius: 50%; font-size: 11px; background: var(--glass-strong); border: 1px solid var(--brd); }
+#player .cover { cursor: pointer; }
+
+/* 播放列表浮层 */
+#plist { position: fixed; left: 18px; bottom: 90px; z-index: 71; width: 300px;
+  max-height: min(52vh, 420px); overflow-y: auto; padding: 12px; display: none; }
+#plist.on { display: block; }
+#plist h4 { font-size: 13px; margin: 2px 6px 10px; display: flex; align-items: baseline; gap: 8px; }
+#plist h4 small { font-size: 11px; font-weight: 400; color: var(--sub); }
+#plist .row { display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+  border-radius: 12px; font-size: 13px; cursor: pointer; transition: .18s; }
+#plist .row:hover { background: var(--chip); }
+#plist .row.cur { background: linear-gradient(100deg, var(--accent), var(--accent2)); color: #fff; }
+#plist .row .n { font-size: 11px; width: 18px; flex: none; opacity: .75; font-variant-numeric: tabular-nums; }
+#plist .row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#plist .row .nm em { display: block; font-size: 10px; font-style: normal; opacity: .65; }
+#plist .emptyrow { padding: 16px 10px; font-size: 12px; color: var(--sub); line-height: 1.8; }
 
 /* ---------- 二次元萌妹：贴右下角 ---------- */
 #waifu { position: fixed; right: 0; bottom: 0; z-index: 75;
@@ -315,8 +331,9 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   #waifu .bubble { max-width: 156px; font-size: 11px; padding: 8px 11px; }
   #player { width: min(330px, calc(100vw - 20px)); left: 10px; bottom: 10px; padding: 10px; gap: 9px; }
   #player .cover { width: 42px; height: 42px; }
-  #player .ctrl { gap: 3px; }
-  #player .ctrl button { width: 24px; height: 24px; font-size: 10px; }
+  #player .ctrl { gap: 2px; }
+  #player .ctrl button { width: 23px; height: 23px; font-size: 10px; }
+  #plist { left: 10px; bottom: 84px; width: min(300px, calc(100vw - 20px)); }
   #totop { bottom: 152px; }
   .article { padding: 22px 18px; }
 }
