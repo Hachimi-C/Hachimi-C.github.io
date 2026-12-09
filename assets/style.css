@@ -83,20 +83,57 @@ nav.top {
   backdrop-filter: blur(22px) saturate(180%);
   border-bottom: 1px solid var(--brd);
 }
-nav.top .inner { max-width: 980px; margin: auto; padding: 12px 20px;
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.brand { font-weight: 800; font-size: 17px; letter-spacing: .3px;
+nav.top .inner { max-width: 980px; margin: auto; padding: 8px 12px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-height: 50px; }
+.brand { font-weight: 800; font-size: 16px; letter-spacing: .3px; flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   background: linear-gradient(100deg, var(--accent), var(--accent2), var(--accent3));
   -webkit-background-clip: text; background-clip: text; color: transparent; }
-.navlinks { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
-.navlinks a { font-size: 13px; color: var(--sub); padding: 5px 11px; border-radius: 999px; }
-.navlinks a:hover { background: var(--chip); color: var(--txt); text-decoration: none; }
 .iconbtn {
-  width: 36px; height: 36px; border-radius: 50%; font-size: 16px;
+  width: 34px; height: 34px; border-radius: 50%; font-size: 15px; flex: none;
   background: var(--glass-strong); border: 1px solid var(--brd);
   display: grid; place-items: center; transition: transform .25s, box-shadow .25s;
 }
 .iconbtn:hover { transform: rotate(18deg) scale(1.08); box-shadow: var(--shadow-hi); }
+#menuBtn { font-size: 16px; line-height: 1; }
+
+/* ---------- 可展开侧边栏 ---------- */
+#drawerMask { position: fixed; inset: 0; z-index: 88; background: rgba(20, 12, 38, .42);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none; transition: opacity .32s ease; }
+#drawerMask.on { opacity: 1; pointer-events: auto; }
+#drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 90;
+  width: min(280px, 82vw); padding: 0 0 24px; overflow-y: auto;
+  border-radius: 0 24px 24px 0; border-left: 0;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  border-right: 1px solid var(--brd); box-shadow: var(--shadow-hi);
+  transform: translateX(-105%); transition: transform .36s cubic-bezier(.22,.9,.28,1);
+  display: flex; flex-direction: column; }
+#drawer.on { transform: none; }
+#drawer .dhead { position: relative; padding: 30px 20px 20px; text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, var(--chip), transparent 72%);
+  border-bottom: 1px solid var(--brd); }
+#drawer .dclose { position: absolute; right: 12px; top: 12px;
+  width: 30px; height: 30px; border-radius: 50%; font-size: 14px;
+  background: var(--glass-strong); border: 1px solid var(--brd); }
+#drawer .dava { width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--glass-strong); box-shadow: var(--shadow-hi); background: var(--chip); }
+#drawer .dname { margin-top: 10px; font-size: 17px; font-weight: 800;
+  background: linear-gradient(100deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+#drawer .dbio { margin-top: 3px; font-size: 11px; color: var(--sub); }
+#drawer .dnav { padding: 16px 14px; display: grid; gap: 6px; }
+#drawer .dnav a { display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 14px; font-size: 14px; color: var(--txt);
+  text-decoration: none; transition: .22s; border: 1px solid transparent; }
+#drawer .dnav a:hover { background: var(--chip); border-color: var(--brd);
+  transform: translateX(4px); text-decoration: none; }
+#drawer .dnav a .ico { font-size: 17px; width: 22px; text-align: center; }
+#drawer .dnav a .arrow { margin-left: auto; font-size: 12px; color: var(--sub); }
+#drawer .dfoot { margin-top: auto; padding: 14px 22px 4px; font-size: 11px;
+  color: var(--sub); text-align: center; line-height: 1.7; }
+body.drawer-open { overflow: hidden; }
 
 /* ---------- Hero ---------- */
 header.hero { text-align: center; padding: 72px 20px 34px; position: relative; }
@@ -208,41 +245,44 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 #player .fold { position: absolute; right: -11px; top: -11px; width: 24px; height: 24px;
   border-radius: 50%; font-size: 11px; background: var(--glass-strong); border: 1px solid var(--brd); }
 
-/* ---------- 二次元萌妹 ---------- */
-#waifu { position: fixed; right: 16px; bottom: 12px; z-index: 75;
-  width: 132px; text-align: center; user-select: none; }
-#waifu .girl { width: 132px; height: 168px; filter: drop-shadow(0 10px 18px rgba(120,80,170,.35));
-  animation: bob 3.4s ease-in-out infinite; cursor: pointer; transform-origin: 50% 90%; }
-@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
-#waifu .girl:hover { animation: bob 1s ease-in-out infinite; }
-/* 自定义 GIF / PNG 立绘 */
-#waifu img.girl { object-fit: contain; object-position: bottom center; }
-/* 点击动作：换 GIF 的同时给一层 CSS 反馈；没传动作图时也能动 */
-#waifu[data-act="poke"]  .girl { animation: wPoke .45s ease; }
+/* ---------- 二次元萌妹：贴右下角 ---------- */
+#waifu { position: fixed; right: 0; bottom: 0; z-index: 75;
+  width: 132px; height: 168px; user-select: none; }
+#waifu .girl { width: 132px; height: 168px; display: block;
+  filter: drop-shadow(0 10px 18px rgba(120,80,170,.35));
+  cursor: pointer; transform-origin: 50% 90%;
+  animation: wLook 7s ease-in-out infinite; }
+#waifu img.girl { object-fit: contain; object-position: bottom right; }
+/* 静息：左右看看 + 轻微上下呼吸 */
+@keyframes wLook {
+  0%, 16%, 100% { transform: translate(0, 0) rotate(0deg); }
+  24%, 34%      { transform: translate(-6px, -2px) rotate(-2.5deg); }
+  44%, 54%      { transform: translate(6px, -2px) rotate(2.5deg); }
+  66%, 76%      { transform: translate(3px, -6px) rotate(1deg); }
+  86%           { transform: translate(-3px, -2px) rotate(-1deg); }
+}
+/* 动作（data-act 与 data-idle 互斥，由 JS 控制） */
 #waifu[data-act="blink"] .girl { animation: wBlink .55s ease; }
-#waifu[data-act="shy"]   .girl { animation: wShy .9s ease; filter: drop-shadow(0 10px 18px rgba(244,143,192,.55)) saturate(1.15); }
-#waifu[data-act="happy"] .girl { animation: wHappy .7s ease; }
-@keyframes wPoke  { 0%,100% { transform: scale(1) rotate(0); } 40% { transform: scale(.94) rotate(-4deg); } }
-@keyframes wBlink { 0%,100% { transform: scaleY(1); } 45% { transform: scaleY(.86) translateY(3px); } }
-@keyframes wShy   { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-7deg) translateX(-4px); }
-                    50% { transform: rotate(6deg) translateX(4px); } 80% { transform: rotate(-3deg); } }
-@keyframes wHappy { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-14px) scale(1.05); }
+#waifu[data-act="happy"] .girl { animation: wHappy .8s ease; }
+#waifu[data-act="wave"]  .girl { animation: wWave .9s ease; }
+#waifu[data-act="shy"]   .girl { animation: wShy 1s ease;
+  filter: drop-shadow(0 10px 20px rgba(244,143,192,.6)) saturate(1.18); }
+@keyframes wBlink { 0%,100% { transform: scaleY(1); } 45% { transform: scaleY(.87) translateY(3px); } }
+@keyframes wHappy { 0%,100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-15px) scale(1.05); }
                     70% { transform: translateY(-3px) scale(.98); } }
-#waifu[data-act="shy"] .bubble::before { content: "🫣 "; }
-#waifu .bubble { position: absolute; bottom: 158px; right: 8px; max-width: 190px; width: max-content;
-  padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 4px 14px;
+@keyframes wWave  { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-9deg); }
+                    45% { transform: rotate(8deg); } 70% { transform: rotate(-5deg); } }
+@keyframes wShy   { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-8deg) translateX(-5px); }
+                    50% { transform: rotate(7deg) translateX(5px); } 80% { transform: rotate(-3deg); } }
+/* 气泡：浮在头顶正上方，绝不压到立绘 */
+#waifu .bubble { position: absolute; bottom: calc(100% - 4px); right: 0;
+  max-width: 200px; width: max-content;
+  padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 5px 14px;
   background: var(--glass-strong); border: 1px solid var(--brd); box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   opacity: 0; transform: translateY(6px) scale(.94); transition: .28s; pointer-events: none; }
 #waifu .bubble.show { opacity: 1; transform: none; }
-#waifu .tools { display: flex; gap: 5px; justify-content: center; margin-top: -4px; opacity: 0; transition: .25s; }
-#waifu:hover .tools { opacity: 1; }
-#waifu .tools button { font-size: 10px; padding: 3px 8px; border-radius: 999px;
-  background: var(--glass-strong); border: 1px solid var(--brd); }
-#waifu .tools button:hover { background: var(--accent); color: #fff; }
-#waifu.hidden { transform: translateY(220px); opacity: 0; pointer-events: none; transition: .5s; }
-#waifuShow { position: fixed; right: 16px; bottom: 14px; z-index: 74; display: none;
-  padding: 8px 12px; border-radius: 999px; font-size: 12px; }
+#waifu[data-act="shy"] .bubble::before { content: "🫣 "; }
 
 /* ---------- 点击特效 ---------- */
 .clickfx { position: fixed; z-index: 999; pointer-events: none; font-size: 18px;
@@ -260,9 +300,13 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 
 @media (max-width: 640px) {
   header.hero { padding-top: 46px; }
-  #waifu { width: 100px; } #waifu .girl { width: 100px; height: 130px; }
-  #waifu .bubble { bottom: 124px; max-width: 150px; font-size: 11px; }
-  #player { width: 220px; left: 10px; bottom: 10px; }
-  #totop { bottom: 160px; }
+  nav.top .inner { padding: 7px 10px; gap: 8px; min-height: 46px; }
+  .brand { font-size: 14px; }
+  #drawer { width: min(272px, 84vw); }
+  #waifu { width: 106px; height: 138px; }
+  #waifu .girl { width: 106px; height: 138px; }
+  #waifu .bubble { max-width: 156px; font-size: 11px; padding: 8px 11px; }
+  #player { width: 208px; left: 8px; bottom: 8px; }
+  #totop { bottom: 152px; }
   .article { padding: 22px 18px; }
 }

@@ -52,85 +52,40 @@ function initClickFX() {
   }, { passive: true });
 }
 
-/* ---------- 3. 右下角二次元萌妹 ---------- */
-const LINES = [
-  '欢迎来到 Hachimi-C 的小窝～ 🌷','今天也要元气满满哦！ ✨','要一起听首歌吗？ 🎵',
-  '摸摸头是可以的啦… 只可以一下下！ 💗','新文章写好记得 push 上来呀～','星星掉进你的眼睛里了 ⭐',
-  'Stay curious, stay cozy. 🫧','博客会自动更新，超省心的！','要不要切个深色模式看看？ 🌙',
-  '你点我一下，我就开心一下 🐾'
-];
-const HAIRS = ['#f7a8c8', '#a78bfa', '#7fd8f5', '#ffcf8b', '#9ad9b0'];
-// 自定义萌妹：台词与动作全部写在 assets/waifu/waifu.json，这里只放默认值
+/* ---------- 3. 右下角自定义萌妹（无任何预制立绘） ---------- */
+// 动作、贴图、台词、行为全部写在 assets/waifu/waifu.json
 const WAIFU_DEFAULT = {
   idle: 'assets/waifu/idle.gif',
   actions: [
-    { name: 'blink', img: 'assets/waifu/blink.gif', duration: 1300,
-      lines: ['诶？被你看到啦 👀', '眨眨眼～ ✨', '嗯哼，我在的！'] },
-    { name: 'shy', img: 'assets/waifu/shy.gif', duration: 2800,
-      lines: ['别、别一直盯着看啦… 💗', '呜…有点不好意思 🫣', '只可以看一下下哦！'] },
+    { name: 'blink', img: 'assets/waifu/blink.gif', duration: 1200,
+      lines: ['诶？被你看到啦 👀', '眨眨眼～ ✨'] },
     { name: 'happy', img: 'assets/waifu/happy.gif', duration: 2200,
-      lines: ['嘿嘿，又见面啦 🌷', '今天也要元气满满！', '被戳到啦，好开心 ✨'] }
+      lines: ['嘿嘿～被你戳到啦 🌷', '噗嗤，好开心！ ✨', '呀，今天运气真好 💗'] },
+    { name: 'wave', img: 'assets/waifu/wave.gif', duration: 2200,
+      lines: ['嗨嗨～欢迎来玩！ 👋', '你来啦！今天过得怎么样？ ✨', '哈喽哈喽～这边这边 🐾'] },
+    { name: 'shy', img: 'assets/waifu/shy.gif', duration: 2800,
+      lines: ['别、别一直盯着看啦… 💗', '呜…有点不好意思 🫣', '只可以看一下下哦！'] }
   ],
+  pokeActions: ['happy', 'wave'],   // 点一下在这里随机抽：笑 / 挥手招呼
   idleLines: ['欢迎来到小窝～ 🌷', '今天也要元气满满哦！ ✨', '要一起听首歌吗？ 🎵',
               '新文章写好记得 push 上来呀～', 'Stay curious, stay cozy. 🫧'],
-  comboShy: 3,   // 连点几下会害羞
-  bubbleMs: 3600
+  comboShy: 3,                      // 连点几下会害羞
+  autoBlink: { min: 4200, max: 9500 },  // 静息时每隔多久随机眨一次眼
+  bubbleMs: 3200
 };
 function mountWaifu() {
+  // 不提供任何内置立绘：只有 waifu.json 里的 GIF 真实存在时才出现在右下角
   document.body.insertAdjacentHTML('beforeend', `
-  <div id="waifu">
-    <div class="bubble" id="wbubble">嗨嗨～ 👋</div>
-    <svg class="girl" id="wgirl" viewBox="0 0 132 168" xmlns="http://www.w3.org/2000/svg" aria-label="萌妹">
-      <style>
-        .eye{transform-origin:center;animation:bl 4.2s infinite}
-        @keyframes bl{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-        .hair{fill:var(--hair,#f7a8c8)}
-      </style>
-      <defs>
-        <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff0f6"/><stop offset="1" stop-color="#d9c9ff"/>
-        </linearGradient>
-      </defs>
-      <!-- 双马尾 -->
-      <ellipse class="hair" cx="20" cy="72" rx="15" ry="30" transform="rotate(-14 20 72)"/>
-      <ellipse class="hair" cx="112" cy="72" rx="15" ry="30" transform="rotate(14 112 72)"/>
-      <ellipse cx="17" cy="104" rx="9" ry="14" fill="#ffe1ef"/>
-      <ellipse cx="115" cy="104" rx="9" ry="14" fill="#ffe1ef"/>
-      <!-- 身体 / 裙 -->
-      <path d="M42 112 Q66 102 90 112 L102 160 Q66 170 30 160 Z" fill="url(#dress)" stroke="#fff" stroke-width="2"/>
-      <path d="M42 112 Q66 122 90 112" fill="none" stroke="#e7b6d6" stroke-width="3"/>
-      <rect x="58" y="100" width="16" height="14" rx="6" fill="#ffe6d2"/>
-      <!-- 头 -->
-      <circle class="hair" cx="66" cy="66" r="42"/>
-      <circle cx="66" cy="70" r="35" fill="#ffe9dc"/>
-      <!-- 刘海 -->
-      <path class="hair" d="M31 62 Q34 28 66 26 Q98 28 101 62 Q88 46 78 52 Q68 40 56 52 Q44 46 31 62 Z"/>
-      <!-- 发饰小猫 -->
-      <path class="hair" d="M88 30 l7 -12 8 9 8 -9 6 13 Z"/>
-      <circle cx="95" cy="32" r="2.4" fill="#fff"/><circle cx="107" cy="32" r="2.4" fill="#fff"/>
-      <!-- 眼 -->
-      <g class="eye"><ellipse cx="52" cy="72" rx="7.5" ry="9.5" fill="#fff"/>
-        <ellipse cx="52" cy="73" rx="5.5" ry="7.5" fill="#6b4a8f"/>
-        <circle cx="50" cy="70" r="2.2" fill="#fff"/></g>
-      <g class="eye"><ellipse cx="80" cy="72" rx="7.5" ry="9.5" fill="#fff"/>
-        <ellipse cx="80" cy="73" rx="5.5" ry="7.5" fill="#6b4a8f"/>
-        <circle cx="78" cy="70" r="2.2" fill="#fff"/></g>
-      <!-- 腮红 + 嘴 -->
-      <ellipse cx="42" cy="84" rx="6" ry="3.4" fill="#ffb6c1" opacity=".75"/>
-      <ellipse cx="90" cy="84" rx="6" ry="3.4" fill="#ffb6c1" opacity=".75"/>
-      <path d="M62 86 Q66 91 70 86" fill="none" stroke="#d4738f" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <div class="tools">
-      <button id="wTalk">说句话</button><button id="wHair">戳一下</button><button id="wHide">收起</button>
-    </div>
-  </div>
-  <button class="iconbtn glass" id="waifuShow" title="叫萌妹出来">🐱</button>`);
+  <div id="waifu" style="display:none">
+    <div class="bubble" id="wbubble"></div>
+    <img class="girl" id="wgirl" alt="waifu">
+  </div>`);
 
   const w = $('#waifu'), bub = $('#wbubble');
-  let timer, backTimer, comboTimer, hi = 0;
-  let cfg = null, imgReady = false, combo = 0, actIdx = -1;
+  let timer, backTimer, comboTimer, blinkTimer;
+  let cfg = null, combo = 0, busy = false;
   const pick = a => (a && a.length) ? a[Math.floor(Math.random() * a.length)] : '';
-  const idle = () => pick((cfg && cfg.idleLines) || LINES);
+  const idle = () => pick((cfg && cfg.idleLines) || WAIFU_DEFAULT.idleLines);
   const bust = u => u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(); // 强制 GIF 从头播
   const probe = u => new Promise(res => { const t = new Image();
     t.onload = () => res(true); t.onerror = () => res(false); t.src = bust(u); });
@@ -141,71 +96,76 @@ function mountWaifu() {
   };
   const setImg = u => {
     const g = $('#wgirl');
-    if (!imgReady || !g || g.tagName !== 'IMG' || !u) return;
+    if (!g || !u) return;
     const back = cfg && cfg.idle;
     g.onerror = () => { if (back) g.src = bust(back); g.onerror = null; };
     g.src = bust(u);
   };
-  const upgrade = u => { const g = $('#wgirl');
-    if (g) g.outerHTML = `<img class="girl" id="wgirl" src="${bust(u)}" alt="waifu">`;
-    imgReady = true; };
 
-  // 播放一个动作：切 GIF + 弹对应台词气泡 + CSS 反馈，结束后回待机
-  function act(a) {
+  // 播放一个动作：切 GIF + 弹台词气泡 + CSS 反馈，结束后回静息
+  // silent = true 时只动不说话（用于自动眨眼，免得一直弹气泡）
+  function act(a, silent) {
     if (!a) return;
-    clearTimeout(backTimer);
-    w.dataset.act = a.name || 'poke';
+    clearTimeout(backTimer); clearTimeout(blinkTimer);
+    busy = true;
+    w.dataset.act = a.name || 'happy';
+    w.removeAttribute('data-idle');
     if (a.img && a._ok !== false) setImg(a.img);
-    say(pick(a.lines) || idle());
+    if (!silent) say(pick(a.lines) || idle());
     backTimer = setTimeout(() => {
-      w.dataset.act = '';
+      w.dataset.act = ''; w.dataset.idle = '1'; busy = false;
       if (cfg && cfg.idle) setImg(cfg.idle);
+      scheduleBlink();
     }, a.duration || 1600);
+  }
+  // 静息时「时不时眨眼」：随机间隔自动切一次眨眼图，不出声
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    const b = (cfg && cfg.autoBlink) || WAIFU_DEFAULT.autoBlink;
+    const wait = b.min + Math.random() * Math.max(0, b.max - b.min);
+    blinkTimer = setTimeout(() => {
+      if (!busy && !document.hidden) {
+        const blink = (cfg && cfg.actions || []).find(a => a.name === 'blink');
+        act(blink || { name: 'blink', duration: 900 }, true);
+      } else scheduleBlink();
+    }, wait);
   }
   function onPoke() {
     combo++; clearTimeout(comboTimer); comboTimer = setTimeout(() => combo = 0, 1800);
-    const list = cfg && cfg.actions;
-    if (list && list.length) {
-      const shy = list.find(a => a.name === 'shy');
-      if (shy && combo >= (cfg.comboShy || 3)) { combo = 0; act(shy); return; }
-      actIdx = (actIdx + 1) % list.length;
-      act(list[actIdx]);
-    } else {
-      clearTimeout(backTimer);
-      w.dataset.act = 'poke';
-      say(idle());
-      backTimer = setTimeout(() => w.dataset.act = '', 500);
-    }
+    const list = (cfg && cfg.actions) || [];
+    // 连点达到阈值 → 必定害羞 + 羞涩气泡
+    const shy = list.find(a => a.name === 'shy');
+    if (shy && combo >= (cfg && cfg.comboShy || 3)) { combo = 0; act(shy); return; }
+    // 碰一下：在「笑」与「挥手招呼」里随机挑一个，带对应台词气泡
+    const names = (cfg && cfg.pokeActions) || WAIFU_DEFAULT.pokeActions;
+    let pool = list.filter(a => names.includes(a.name));
+    if (!pool.length) pool = list.filter(a => a.name !== 'blink' && a.name !== 'shy');
+    if (pool.length) { act(pool[Math.floor(Math.random() * pool.length)]); return; }
+    // 一张动作图都没配：只弹气泡 + 轻晃
+    clearTimeout(backTimer); w.dataset.act = 'happy'; w.removeAttribute('data-idle');
+    say(idle());
+    backTimer = setTimeout(() => { w.dataset.act = ''; w.dataset.idle = '1'; }, 600);
   }
 
-  // 用事件委托，换成任意图片后点击依然生效
+  // 交互只靠「碰一下立绘」，右下角不再有任何按钮
+  w.dataset.idle = '1';
   w.addEventListener('click', e => { if (e.target.closest('#wgirl')) onPoke(); });
-  $('#wTalk').addEventListener('click', () => say(idle()));
-  $('#wHair').addEventListener('click', () => {
-    const list = cfg && cfg.actions;
-    if (list && list.length) { act(list[Math.floor(Math.random() * list.length)]); return; }
-    hi = (hi + 1) % HAIRS.length; w.style.setProperty('--hair', HAIRS[hi]);
-    say('新发色，好看吗？ 💇‍♀️');
-  });
-  $('#wHide').addEventListener('click', () => { w.classList.add('hidden'); $('#waifuShow').style.display = 'block'; say('那我先躲起来啦～'); });
-  $('#waifuShow').addEventListener('click', () => { w.classList.remove('hidden'); $('#waifuShow').style.display = 'none'; say('我回来啦！ 🐾'); });
-  setTimeout(() => say(idle()), 1400);
-  setInterval(() => { if (!w.classList.contains('hidden') && Math.random() < .45) say(idle()); }, 14000);
 
-  // 渐进升级：① waifu.json 多动作 ② 单张 waifu.png ③ 内置 SVG（没图也能眨眼/害羞）
+  // 只认 waifu.json + 自己上传的 GIF：没有预制立绘、没有占位小人
   (async () => {
     try {
       const r = await fetch('assets/waifu/waifu.json');
-      if (r.ok) {
-        const j = await r.json();
-        cfg = Object.assign({}, WAIFU_DEFAULT, j);
-        // 预检每个动作贴图，缺图就只靠 CSS 演，不会出现裂图
-        cfg.actions = await Promise.all((cfg.actions || []).map(async a =>
-          Object.assign({}, a, { _ok: a.img ? await probe(a.img) : false })));
-        if (cfg.idle && await probe(cfg.idle)) { upgrade(cfg.idle); return; }
-      }
+      if (!r.ok) return;
+      cfg = Object.assign({}, WAIFU_DEFAULT, await r.json());
+      if (!cfg.idle || !(await probe(cfg.idle))) return;  // 没传图 → 右下角保持空白
+      // 预检每个动作贴图，缺图就只靠 CSS 演，不会出现裂图
+      cfg.actions = await Promise.all((cfg.actions || []).map(async a =>
+        Object.assign({}, a, { _ok: a.img ? await probe(a.img) : false })));
+      $('#wgirl').src = bust(cfg.idle);
+      w.style.display = '';                              // 图到位才现身
+      setTimeout(() => say(pick(cfg.idleLines) || idle()), 1600);
+      scheduleBlink();
     } catch (e) {}
-    if (await probe('assets/waifu.png')) upgrade('assets/waifu.png');
   })();
 }
 
@@ -282,6 +242,25 @@ function parseFM(raw) {
   return { fm, body };
 }
 function plain(body) { return body.replace(/[#>*`_\-\[\]()!|]/g, '').replace(/\s+/g, ' ').trim(); }
+const isHTML = s => /^\s*(?:<!doctype|<html|<\?xml|<!--[\s\S]*?<html)/i.test(s);
+/* GitHub Pages 默认用 Jekyll 把 .md 转成 HTML，甚至对 .md 路径返回 404 页面，
+   这时 fetch 到的会是 HTML 而不是 Markdown，列表就会显示 <!DOCTYPE html> 乱码。
+   这里逐层回退到 GitHub 原始文件 / CDN，拿到真正的 .md 源码。 */
+async function fetchPostRaw(f) {
+  const urls = [f,
+    `https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/main/${f}`,
+    `https://raw.githubusercontent.com/${CFG.owner}/${CFG.repo}/master/${f}`,
+    `https://cdn.jsdelivr.net/gh/${CFG.owner}/${CFG.repo}@main/${f}`];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const t = await r.text();
+      if (!isHTML(t) && /^---|^#\s|^\w/m.test(t)) return t; // 是真正的 Markdown
+    } catch (e) {}
+  }
+  return null;
+}
 async function loadPosts() {
   let files = new Set();
   // ① 本地清单（newpost.py 自动维护，最稳）
@@ -299,7 +278,8 @@ async function loadPosts() {
   // ③ 逐篇读原文解析元信息
   const posts = await Promise.all([...files].map(async f => {
     try {
-      const raw = await (await fetch(f)).text();
+      const raw = await fetchPostRaw(f);
+      if (!raw) return null;                       // 抓不到真 md 就不显示乱码卡片
       const { fm, body } = parseFM(raw);
       const tags = Array.isArray(fm.tags) ? fm.tags : (fm.tags ? String(fm.tags).split(/[,，]/).map(s => s.trim()) : []);
       const h = body.match(/^#\s+(.+)$/m);
@@ -365,10 +345,13 @@ async function renderHome() {
         <p class="sum">${hl(p.summary)}</p>
         <div class="foot">${p.tags.map(t => `<span class="chip"># ${esc(t)}</span>`).join('')}
           <span class="read">约 ${Math.max(1, Math.ceil(p.words / 300))} min →</span></div>
-      </article>`).join('') : `<div class="empty glass">🫧 没有找到相关文章，换个词试试～</div>`;
+      </article>`).join('') : (posts.length
+        ? `<div class="empty glass">🫧 没有找到相关文章，换个词试试～</div>`
+        : `<div class="empty glass">🫧 还没读到文章～<br>请确认 <code>blogs/</code> 和里面的 <code>.md</code> 已一起 push，<br>并且仓库根目录有 <code>.nojekyll</code> 这个空文件 🌷</div>`);
   }
   $('#search')?.addEventListener('input', e => { q = e.target.value.trim(); draw(); });
   $('#search')?.addEventListener('keydown', e => { if (e.key === 'Escape') { e.target.value = ''; q = ''; draw(); } });
+  if (location.hash === '#searchbar') setTimeout(() => $('#search')?.focus(), 350);
   draw();
 }
 
@@ -378,7 +361,8 @@ async function renderPost() {
   const f = new URLSearchParams(location.search).get('p') || '';
   if (!/^blogs\/[^/]+\.md$/.test(f)) { host.innerHTML = `<div class="empty glass">文章地址不太对呀 🫧</div>`; return; }
   try {
-    const raw = await (await fetch(f)).text();
+    const raw = await fetchPostRaw(f);
+    if (!raw) throw new Error('no markdown');
     const { fm, body } = parseFM(raw);
     const tags = Array.isArray(fm.tags) ? fm.tags : (fm.tags ? String(fm.tags).split(/[,，]/).map(s => s.trim()) : []);
     const title = fm.title || (body.match(/^#\s+(.+)$/m) || [])[1] || '未命名';
@@ -415,7 +399,60 @@ function mountComments() {
   }
 }
 
-/* ---------- 11. 回到顶部 / 访客统计 ---------- */
+/* ---------- 11. 可展开侧边栏（顶栏只留一行 + 汉堡按钮） ---------- */
+function mountDrawer() {
+  const links = [
+    { ico: '🏠', txt: '首页',       href: 'index.html' },
+    { ico: '📖', txt: '文章索引',   href: 'index.html#posts' },
+    { ico: '📊', txt: '统计',       href: 'index.html#stats' },
+    { ico: '🔍', txt: '搜索文章',   href: 'index.html#searchbar' },
+    { ico: '🐙', txt: 'GitHub',     href: `https://github.com/${CFG.owner}`, out: true },
+    { ico: '💬', txt: '留言 / 评论', href: 'index.html#posts' }
+  ];
+  document.body.insertAdjacentHTML('beforeend', `
+  <div id="drawerMask"></div>
+  <aside id="drawer" aria-label="侧边导航">
+    <div class="dhead">
+      <button class="dclose" id="dClose" aria-label="关闭侧边栏">✕</button>
+      <img class="dava" src="avatar.png" alt="avatar"
+           onerror="this.outerHTML='<div class=&quot;dava&quot; style=&quot;display:grid;place-items:center;font-size:34px&quot;>🌷</div>'">
+      <div class="dname">Hachimi-C</div>
+      <div class="dbio">🫧 一个会发光的小窝 · stay cozy</div>
+    </div>
+    <nav class="dnav">
+      ${links.map(l => `<a href="${l.href}"${l.out ? ' target="_blank" rel="noopener"' : ''}>
+        <span class="ico">${l.ico}</span><span>${l.txt}</span><span class="arrow">→</span></a>`).join('')}
+    </nav>
+    <div class="dfoot">🌷 made with 💗 ☕ &amp; a lot of blur<br>右滑叫出我 · 左滑 / 点空白 / Esc 收起</div>
+  </aside>`);
+
+  const d = $('#drawer'), mask = $('#drawerMask'), btn = $('#menuBtn');
+  const setOpen = on => {
+    d.classList.toggle('on', on); mask.classList.toggle('on', on);
+    document.body.classList.toggle('drawer-open', on);
+    if (btn) { btn.setAttribute('aria-expanded', String(on)); btn.textContent = on ? '✕' : '☰'; }
+  };
+  btn?.addEventListener('click', () => setOpen(!d.classList.contains('on')));
+  mask.addEventListener('click', () => setOpen(false));
+  $('#dClose').addEventListener('click', () => setOpen(false));
+  $$('#drawer .dnav a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+  // 右滑展开侧栏 / 左滑收起（手机友好，竖滑不会误触）
+  let sx = 0, sy = 0, st = 0;
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 700) return;
+    if (dx > 80 && Math.abs(dx) > Math.abs(dy) * 1.6) setOpen(true);
+    else if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.4 && d.classList.contains('on')) setOpen(false);
+  }, { passive: true });
+}
+
+/* ---------- 12. 回到顶部 / 访客统计 ---------- */
 function mountMisc() {
   document.body.insertAdjacentHTML('beforeend', `<button class="iconbtn glass" id="totop" title="回到顶部">↑</button>`);
   const b = $('#totop');
@@ -433,6 +470,6 @@ function mountMisc() {
 
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme(); initClickFX(); mountWaifu(); mountPlayer();
+  initTheme(); initClickFX(); mountDrawer(); mountWaifu(); mountPlayer();
   initHitokoto(); mountMisc(); renderHome(); renderPost();
 });
