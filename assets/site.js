@@ -1,9 +1,9 @@
-/* ============ Hachimi-C · Glass Blog · core ============ */
+/* ============ Hachimi-C · Blog · core ============ */
 const CFG = {
-  owner: 'Hachimi-C',                 // ← 改成你的 GitHub 用户名
-  repo : 'Hachimi-C.github.io',      // ← 改成你的仓库名
+  owner: 'Hachimi-C',                 // ← GitHub 用户名
+  repo : 'Hachimi-C.github.io',      // ← 仓库名
   hitokoto: 'https://v1.hitokoto.cn/?c=a&c=b&c=c&c=d&encode=json',
-  // 想换成自己的一言接口，只改上面这一行即可（返回 {hitokoto, from} 或纯字符串都兼容）
+  // 一言接口
   comment: 'utterances',             // 'utterances' | 'giscus' | 'off'
   giscusRepoId: '',                  // 用 giscus 时填
   giscusCategoryId: ''               // 用 giscus 时填
@@ -71,18 +71,6 @@ const L2D_CFG = {
   width: 150, height: 300,
   modelSound: false   // Shizuku 自带点击语音会和 BGM 打架，默认静音
 };
-// 台词沿用你自定义的句子，也可在 assets/waifu/waifu.json 里改
-const L2D_TALK_DEFAULT = {
-  idleLines: ['欢迎光临～ ', '今天也要元气满满哦！', '要一起听首歌吗？', '嘤嘤嘤～ ', 'Stay curious, stay cozy. '],
-  pokeLines: ['你干嘛～哎呦~ ', '哈哈！好开心！', '呀，今天运气真好~ ',
-              '嗨～欢迎来玩！ ', '你来啦！今天过得怎么样？', '哈喽哈喽～',
-              '诶？被你看到啦… ', '眨眨眼～ '],
-  shyLines: ['别、别一直盯着看啦… ', '呜…有点不好意思… ', '只可以看一下哦~ '],
-  comboShy: 3,
-  bubbleMs: 3200
-};
-
-const l2dPick = a => (a && a.length) ? a[Math.floor(Math.random() * a.length)] : '';
 function l2dLoadScript(url) {
   return new Promise((res, rej) => {
     const s = document.createElement('script');
@@ -121,18 +109,6 @@ async function l2dGetModel() {
   }
   return null;
 }
-async function l2dGetTalk() {
-  const t = Object.assign({}, L2D_TALK_DEFAULT);
-  try {
-    const r = await fetch('assets/waifu/waifu.json');
-    if (r.ok) {
-      const j = await r.json();
-      ['idleLines', 'pokeLines', 'shyLines', 'comboShy', 'bubbleMs']
-        .forEach(k => { if (j[k] !== undefined) t[k] = j[k]; });
-    }
-  } catch (e) {}
-  return t;
-}
 function l2dMuteModelSound() {
   if (L2D_CFG.modelSound || window.__hbL2DMuted) return;
   window.__hbL2DMuted = true;
@@ -144,45 +120,9 @@ function l2dMuteModelSound() {
   };
 }
 function mountWaifu() {
-  // 气泡挂在常驻层，SPA 换页不会被替换掉
-  document.getElementById('persistent').insertAdjacentHTML('beforeend',
-    `<div id="wbubble" aria-live="polite"></div>`);
-  const bub = $('#wbubble');
-  let timer, comboTimer, combo = 0, shyUntil = 0, talk = L2D_TALK_DEFAULT;
-
-  const say = (txt, ms, shy) => {
-    if (!txt) return;
-    bub.textContent = txt;
-    bub.classList.toggle('shy', !!shy);
-    bub.classList.add('show');
-    clearTimeout(timer);
-    timer = setTimeout(() => bub.classList.remove('show'), ms || talk.bubbleMs || 3200);
-  };
-  // widget 在 window 上派发 tap，按坐标判断只响应「点到她身上」
-  function onTap(e) {
-    const cv = $('#live2dcanvas'); if (!cv) return;
-    const x = e.clientX ?? (e.touches && e.touches[0] && e.touches[0].clientX);
-    const y = e.clientY ?? (e.touches && e.touches[0] && e.touches[0].clientY);
-    if (x == null || y == null) return;
-    const r = cv.getBoundingClientRect();
-    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
-    // 害羞期间锁一下：连点第 3 下之后别被第 4 下的普通台词盖掉
-    if (Date.now() < shyUntil) {
-      clearTimeout(timer);
-      timer = setTimeout(() => bub.classList.remove('show'), talk.bubbleMs || 3200);
-      return;
-    }
-    combo++; clearTimeout(comboTimer);
-    comboTimer = setTimeout(() => combo = 0, 1800);
-    if (combo >= (talk.comboShy || 3)) {
-      combo = 0; shyUntil = Date.now() + (talk.bubbleMs || 3200);
-      say(l2dPick(talk.shyLines), undefined, true);
-    } else say(l2dPick(talk.pokeLines));
-  }
-
+  // 点击动作由 widget 的 tap 事件驱动
   (async () => {
-    talk = await l2dGetTalk();
-    if (!await l2dGetScript()) return;      // 脚本全挂 → 右下角保持干净，不报错
+    if (!await l2dGetScript()) return;
     const model = await l2dGetModel();
     if (!model) return;
     l2dMuteModelSound();
@@ -193,13 +133,8 @@ function mountWaifu() {
       mobile: { show: true, scale: 1, motion: true },
       name:   { canvas: 'live2dcanvas', div: 'live2d-widget' },
       react:  { opacity: 1 },
-      dialog: { enable: false }             // 用站点自己的磨砂气泡，不用默认米黄框
+      dialog: { enable: false }
     });
-    if (window.L2Dwidget.on) window.L2Dwidget.on('tap', onTap);
-    setTimeout(() => say(l2dPick(talk.idleLines)), 1800);
-    setInterval(() => {
-      if (!document.hidden && Math.random() < .3) say(l2dPick(talk.idleLines));
-    }, 18000);
   })();
 }
 
@@ -213,7 +148,7 @@ const normSrc = s => String(s || '').replace(/^\.\//, '').replace(/^\/+/, '').to
 /* 歌单三通道合并（按优先级）：
    ① music.json 手写（可指定歌名/歌手/封面）
    ② music/manifest.json 可选清单（私有仓库或断网时用）
-   ③ GitHub API 自动扫描 music/ 目录 —— 只把 mp3 丢进去也能进歌单 🌷
+   ③ GitHub API 自动扫描 music/ 目录 —— 只把 mp3 丢进去也能进歌单 
    三者按 src 去重；手写条目优先，自动条目的歌名由文件名生成。 */
 async function loadPlaylist() {
   const out = [];
@@ -235,7 +170,7 @@ async function loadPlaylist() {
         const src = typeof f === 'string' ? f : f.src; if (!src) return;
         const path = src.startsWith('music/') ? src : 'music/' + src;
         push({ title: (typeof f === 'object' && f.title) || prettyName(path.split('/').pop()),
-          artist: (typeof f === 'object' && f.artist) || 'Hachimi-C',
+          artist: (typeof f === 'object' && f.artist) || 'unknown',
           src: path, cover: (typeof f === 'object' && f.cover) || '' });
       });
     }
@@ -247,10 +182,9 @@ async function loadPlaylist() {
     ]);
     if (r.ok) (await r.json()).forEach(f => {
       if (!f.name || !AUDIO_EXT.test(f.name)) return;
-      push({ title: prettyName(f.name), artist: 'Hachimi-C', src: 'music/' + f.name, cover: '' });
+      push({ title: prettyName(f.name), artist: 'unknown', src: 'music/' + f.name, cover: '' });
     });
   } catch (e) {}
-  // 有其他真歌时，丢掉模板里的「示例 · 把这里换成你的歌」占位
   if (out.length > 1)
     return out.filter(x => !(/demo\.mp3$/i.test(x.src) && /示例/.test(x.title)));
   return out;
@@ -404,7 +338,7 @@ function mountPlayer() {
     if (audio.duration) $('#pBar').style.width = (audio.currentTime / audio.duration * 100) + '%';
     if (++tick % 8 === 0) save();
   });
-  // 真·刷新页面时恢复上次进度（站内切页不会走到这里，歌一直在响）
+  // 刷新页面时恢复上次进度
   window.addEventListener('pagehide', save);
   paintMode();
 
@@ -419,11 +353,11 @@ function mountPlayer() {
     const it = list[cur];
     setInfo(it.title, it.artist || '点 ▶ 开始', it.cover);
     paintList();
-    if (restored && st && st.playing) play(st.t || 0);      // 真刷新也尽量接着响
+    if (restored && st && st.playing) play(st.t || 0);
     else if (restored && st && st.t > 0)
       setLine('#pArtist', (it.artist || 'Hachimi-C') + ` · ${cur + 1}/${list.length} · 点 ▶ 接着听`);
   }).catch(() => {
-    setInfo('♪ 小窝 BGM', '歌单读取失败（本地请用 http.server）', '');
+    setInfo('音乐播放器', '歌单读取失败（本地请用 http.server）', '');
     paintList();
   });
 }

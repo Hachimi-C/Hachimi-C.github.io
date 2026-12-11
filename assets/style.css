@@ -1,4 +1,4 @@
-/* ============ Hachimi-C · Glass Blog ============ */
+/* ============ Hachimi-C · Blog ============ */
 :root {
   --bg: #f4f0fa;
   --bg2: #eae3f7;
@@ -13,7 +13,7 @@
   --shadow: 0 10px 34px rgba(110, 80, 160, .16);
   --shadow-hi: 0 18px 48px rgba(110, 80, 160, .28);
   --chip: rgba(155, 123, 240, .12);
-  /* 看板娘整体抬高多少：要大于播放器高度 + 折叠按钮，才不会压到左下角按钮 */
+  /* 看板娘整体抬高：要大于播放器高度 + 折叠按钮，才不会压到左下角按钮 */
   --l2d-lift: 104px;
 }
 :root[data-theme="dark"] {
@@ -296,17 +296,6 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
 }
 #live2dcanvas { display: block; }
 
-/* 磨砂气泡：跟着模型一起抬，始终浮在头顶正上方 */
-#wbubble { position: fixed; right: 8px; bottom: calc(var(--l2d-lift) + 310px); z-index: 80;
-  max-width: 200px; width: max-content;
-  padding: 9px 13px; font-size: 12px; border-radius: 14px 14px 5px 14px;
-  background: var(--glass-strong); border: 1px solid var(--brd); box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  opacity: 0; transform: translateY(6px) scale(.94); transition: .28s;
-  pointer-events: none; user-select: none; }
-#wbubble.show { opacity: 1; transform: none; }
-#wbubble.shy::before { content: "🫣 "; }
-
 /* ---------- 点击特效 ---------- */
 .clickfx { position: fixed; z-index: 999; pointer-events: none; font-size: 18px;
   animation: fxup .9s ease-out forwards; text-shadow: 0 2px 10px rgba(255,255,255,.7); }
@@ -316,7 +305,7 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   border-radius: 50%; border: 2px solid var(--accent2); animation: rp .6s ease-out forwards; }
 @keyframes rp { to { transform: translate(-50%,-50%) scale(7); opacity: 0; } }
 
-/* ---------- 回到顶部（挪到左侧，避开抬高后的看板娘与气泡） ---------- */
+/* ---------- 回到顶部（挪到左侧，避开抬高后的看板娘） ---------- */
 #totop { position: fixed; left: 18px; right: auto;
   bottom: calc(var(--l2d-lift) + 96px); z-index: 80; opacity: 0;
   transition: .3s; pointer-events: none; }
@@ -329,8 +318,6 @@ footer.foot { text-align: center; padding: 34px 20px 120px; color: var(--sub); f
   .brand { font-size: 14px; }
   #drawer { width: min(272px, 84vw); }
   #live2d-widget.live2d-widget-container { transform: scale(.62); }
-  #wbubble { bottom: calc(var(--l2d-lift) + 200px); right: 6px;
-    max-width: 160px; font-size: 11px; padding: 8px 11px; }
   #player { width: min(330px, calc(100vw - 20px)); left: 10px; bottom: 10px; padding: 10px; gap: 9px; }
   #player .cover { width: 42px; height: 42px; }
   #player .ctrl { gap: 2px; }
